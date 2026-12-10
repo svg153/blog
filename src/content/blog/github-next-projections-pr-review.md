@@ -95,7 +95,7 @@ El 26 de febrero de 2026 GitHub [introdujo los artefactos individuales sin ZIP](
     retention-days: 30
 ```
 
-La [PR #413](https://github.com/svg153/canvas-software-factory/pull/413#issuecomment-7603733351) prueba exactamente esa alternativa con el HTML real del diff. El comentario del bot conserva el PNG y añade un [enlace directo al HTML](https://github.com/svg153/canvas-software-factory/actions/runs/48670361140/artifacts/16467158029), con autenticación y 30 días de retención. La CI pasó y los metadatos de GitHub confirman el archivo individual de 4.931.546 bytes. Una segunda ejecución lo descargó correctamente con `download-artifact@v8` y verificó su tamaño y contenido HTML. Queda por comprobar el render interactivo desde una sesión autenticada en el navegador; subir y recuperar el documento no demuestra que funcionen sus scripts en el visor de GitHub. El enlace caduca el 10 de enero de 2027, hora española.
+La [PR #413](https://github.com/svg153/canvas-software-factory/pull/413#issuecomment-7603733351) prueba exactamente esa alternativa con el HTML real del diff. El comentario del bot conserva el PNG y añade un [enlace directo al HTML](https://github.com/svg153/canvas-software-factory/actions/runs/48670361140/artifacts/16467158029), con autenticación y 30 días de retención. La CI pasó y los metadatos de GitHub confirman el archivo individual de 4.931.546 bytes. Una segunda ejecución lo descargó correctamente con `download-artifact@v8` y verificó su tamaño y SHA-256, coincidente con el registrado al subir el archivo. Queda por comprobar el render interactivo desde una sesión autenticada en el navegador; subir y recuperar el documento no demuestra que funcionen sus scripts en el visor de GitHub. El enlace caduca el 10 de enero de 2027, hora española.
 
 ## Los Issue Artifacts como contexto del cambio
 
@@ -109,9 +109,21 @@ gh issue artifact create 364 planned-architecture.html \
   --name "Arquitectura objetivo"
 ```
 
-El comando es un ejemplo documentado. Además, he probado la API REST de GitHub desde una ejecución acotada de Actions. GitHub aceptó el HTML nativo de 4.931.546 bytes con HTTP 201, sin modificarlo, como [Issue Artifact en la issue #364](https://github.com/svg153/canvas-software-factory/issues/364/artifacts/1). Esto demuestra que el tamaño de ese documento concreto no impidió su creación. No demuestra que todos sus componentes funcionen en el sandbox; queda pendiente la comprobación visual. GitHub Agentic Workflows tiene además un límite configurable de tamaño para sus safe outputs (por defecto 1 MiB); no es un límite del API REST que hemos utilizado.
+El comando es un ejemplo documentado. Además, he probado la API REST de GitHub desde una ejecución acotada de Actions. GitHub aceptó el HTML nativo de 4.931.546 bytes con HTTP 201 como [Issue Artifact en la issue #364](https://github.com/svg153/canvas-software-factory/issues/364/artifacts/1). Esto demuestra que el tamaño de ese documento concreto no impidió su creación. No demuestra que todos sus componentes funcionen en el sandbox; queda pendiente la comprobación visual. GitHub Agentic Workflows tiene además un límite configurable de tamaño para sus safe outputs (por defecto 1 MiB); no es un límite del API REST que hemos utilizado.
 
-En la misma prueba, listar los artefactos asociados al número de la PR respondió HTTP 200, pero crear un control HTML pequeño devolvió HTTP 403 con el token que disponía de `issues: write` y `pull-requests: read`. Es una observación, no una prueba concluyente de que el producto no admita PR Artifacts. La documentación de disponibilidad general sigue describiendo issues. [Logs del experimento](https://github.com/svg153/canvas-software-factory/actions/runs/48670959612). Si el visor nativo no resulta compatible, dejaría un resumen compacto o un artefacto de tipo enlace en la issue, sin duplicar megabytes en su historial.
+El comportamiento de la API con una pull request me ha sorprendido. Listar sus artefactos devolvió HTTP 200. Crear un artefacto pequeño con `issues: write` y `pull-requests: read` devolvió 403; al cambiar a `pull-requests: write`, la creación devolvió 201. Después, actualizar ese artefacto con el HTML completo devolvió 200. Sin embargo, la respuesta no proporcionó un `html_url` para la PR. No lo consideraría una funcionalidad de interfaz oficialmente soportada.
+
+Hay otro detalle: al recuperar el documento mediante la API, tanto la issue como la PR devolvieron exactamente el mismo HTML de 4.931.501 bytes, 45 bytes menos que el original. Sus SHA-256 coinciden entre sí, pero no con el archivo de Actions. Tampoco se explica simplemente por normalizar los saltos de línea.
+
+| Método | Resultado |
+| --- | --- |
+| Actions, HTML individual | SHA-256 de subida y descarga coincidentes |
+| Issue Artifact | Creado; contenido devuelto distinto del original |
+| PR artifact vía API | Creado y actualizado; contenido devuelto distinto; sin URL de interfaz |
+
+No he aislado aún la transformación concreta ni probado la interacción en el sandbox. Para la evidencia íntegra del cambio mantendría el archivo de Actions como referencia. Si el visor nativo no resulta compatible, dejaría un resumen compacto o un artefacto de tipo enlace en la issue, sin duplicar megabytes en su historial.
+
+[Logs de creación en issue](https://github.com/svg153/canvas-software-factory/actions/runs/48670959612), [creación en PR](https://github.com/svg153/canvas-software-factory/actions/runs/48671062361) y [diagnóstico de integridad](https://github.com/svg153/canvas-software-factory/actions/runs/48671465416). El workflow temporal de pruebas se ha retirado. Los dos artefactos de prueba se conservan para inspección.
 
 ## Qué conservar y durante cuánto tiempo
 
@@ -124,6 +136,8 @@ Mi propuesta inicial:
 - PNG para un vistazo rápido, sin exigir abrir el HTML. Las imágenes guardadas en commits no tienen la caducidad de Actions: hace falta una política de limpieza y borrar una referencia no garantiza borrar inmediatamente sus objetos Git.
 - Conservar en la issue el plan aprobado y un resumen de la validación final, no cada resultado intermedio.
 - Si necesitamos servir el visor sin descarga y el mecanismo de Actions no basta, evaluar un origen aislado con autenticación y TTL. Para repositorios privados, no publicar el HTML ni los datos en un sitio público.
+
+También existe una alternativa a crear commits para las imágenes: GitHub CLI permite adjuntar PNG con `gh pr comment --attach` o `gh pr edit --attach`. Requiere acceso de escritura y una versión compatible del CLI. No he probado todavía la subida con el token de Actions. El CLI solo permite adjuntar imágenes y vídeos por esta vía; la interfaz web admite también HTML como fichero adjunto, distinto de un Issue Artifact. Y quitar el enlace de un comentario no garantiza que se borre el archivo subido.
 
 No habilitaría un servicio de hosting ni borraría ramas históricas antes de validar esa necesidad. En particular, las imágenes que se utilizan como evidencias de los artículos tienen que seguir accesibles.
 
@@ -145,3 +159,6 @@ Para comprobar si esta experiencia reduce el cuello de botella, necesitamos medi
 - [GitHub Agentic Workflows: Safe Outputs](https://github.github.io/gh-aw/reference/safe-outputs/)
 - [Comentario con el diff real de Canvas](https://github.com/svg153/canvas-software-factory/pull/412#issuecomment-7603118714)
 - [Comentario nativo de AcademyVerso](https://github.com/davidop/academyverso-2026/pull/219#issuecomment-7603154857)
+
+- [Adjuntar imágenes con GitHub CLI](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)
+- [Adjuntar archivos a comentarios de PR](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
