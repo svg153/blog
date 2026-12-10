@@ -1,0 +1,147 @@
+---
+title: "El cuello de botella de las pull requests: revisar cambios estructurales con Projections"
+description: "Cómo acercar el diff estructural interactivo al revisor mediante comentarios, HTML autocontenido, Actions Artifacts e Issue Artifacts."
+date: "2026-12-11"
+draft: true
+tags: ["AI", "Agents", "GitHub", "Software Architecture", "CI/CD"]
+series:
+  id: github-next-projections
+  name: "GitHub Next Projections en el AI-SDLC"
+  order: 3
+---
+
+Una de las cosas que estamos viendo al incorporar agentes al ciclo de desarrollo es que generar cambios puede ser cada vez más rápido, pero eso no significa que seamos capaces de revisarlos a la misma velocidad.
+
+Si el revisor entra en una pull request y lo primero que encuentra son decenas de archivos, un conjunto de checks y varios comentarios, sigue teniendo que reconstruir mentalmente el impacto del cambio. Y si para ver una visualización tiene que navegar a Actions, buscar una ejecución, descargar un zip y abrirlo, hemos añadido otro paso al proceso.
+
+Me interesa probar una experiencia distinta: empezar por la estructura que ha cambiado y utilizarla para orientar la revisión del código.
+
+## De un artefacto a una revisión visible en la PR
+
+Una extracción JSON es útil para una máquina, pero si quiero revisar una PR tampoco quiero tener que descargar un zip, instalar el CLI y ejecutar varios comandos cada vez.
+
+Por eso he probado dos formas de publicar la evidencia.
+
+En la [PR #410 de Canvas](https://github.com/svg153/canvas-software-factory/pull/410) hemos generado una comparación del propio workflow de Projections entre el commit base y el head de la PR. No son dos capturas de pantalla independientes: es un modelo de cambios calculado por el comparador.
+
+La [ejecución](https://github.com/svg153/canvas-software-factory/actions/runs/48664315680) produjo PNG en tema claro y oscuro, una vista lado a lado, HTML interactivo, JSON y SARIF. Un job independiente comprobó los ficheros de imagen.
+
+| Evidencia | Resultado de esa ejecución |
+| --- | --- |
+| Diff real del workflow, PNG claro | 1280 × 798, 67.387 bytes |
+| Diff real del workflow, PNG oscuro | 1280 × 798, 72.533 bytes |
+| Planned vs. Built, PNG | 1280 × 304 |
+| Planned vs. Built, lado a lado | 1280 × 328 |
+| HTML del diff real | 4.931.430 bytes |
+| HTML Planned vs. Built | 3.928.135 bytes |
+
+Después, la [PR #412](https://github.com/svg153/canvas-software-factory/pull/412#issuecomment-7603118714) añadió la publicación automática de las imágenes en un comentario de GitHub. Este es uno de los resultados generados por el propio workflow, no una recreación para el artículo:
+
+![Comparación estructural real del workflow entre base y head](https://raw.githubusercontent.com/svg153/canvas-software-factory/507e1b9f4fd2486aee47e2cb651458ce1b0d15ed/pr-ci-diff.light.png)
+
+Se utiliza un commit dedicado para conservar las imágenes, con URLs inmutables y variantes para ambos temas. El HTML y los documentos estructurados se mantienen como artefactos de la [ejecución de Actions](https://github.com/svg153/canvas-software-factory/actions/runs/48665912498).
+
+Hay una decisión de seguridad detrás: el job de publicación tiene permisos para escribir el comentario y las imágenes, pero no ejecuta el código del repositorio. La extracción se ejecuta en otro job de solo lectura y antes de publicar se comprueba que la PR sigue apuntando a los mismos commits. Es un piloto acotado a PRs del propio repositorio público, no un publicador genérico para cualquier fork.
+
+El tamaño de los HTML también me hace pensar que no tiene sentido generar todos los formatos para todos los cambios. Un resumen JSON para automatización, una imagen para la revisión humana y un HTML cuando realmente haga falta explorar el grafo pueden ser suficientes.
+
+## Una segunda prueba: revisar las PRs de AcademyVerso
+
+Otro de los casos que estoy explorando es [AcademyVerso](https://github.com/davidop/academyverso-2026), un proyecto con workflows agénticos que generan propuestas de implementación y las someten a revisión.
+
+Ya teníamos una revisión de Haiku separada de la implementación, además del code review y los mecanismos de riesgo existentes.
+
+La [PR #218](https://github.com/davidop/academyverso-2026/pull/218) añade una revisión estructural independiente, inicialmente advisory. Utiliza cuatro proyecciones built-in para observar el coordinador, el CI, los agentic workflows y el mapa de archivos.
+
+No estoy planteando sustituir Haiku por Projections. Son cosas distintas. Haiku puede encontrar problemas de lógica que no estén representados en una proyección, mientras que Projections puede mostrar cambios estructurados sin inferencia.
+
+Una de las cuestiones que más cuidado requiere es la confianza. Si la PR cambia la definición del revisor o puede sustituir el helper que se ejecuta, estamos dejando que el código evaluado modifique su propio mecanismo de evaluación.
+
+Por eso la revisión debe utilizar las definiciones del commit base y mantener el código de la PR como datos, sin activar `--trust` sobre código no confiable.
+
+En la [ejecución de validación](https://github.com/davidop/academyverso-2026/actions/runs/48657984068) han pasado 188 tests (101 de Planet Factory y 87 de Feature Factory) y la compilación. El workflow estructural de esa PR estaba omitido por sus condiciones de ejecución. Todavía no lo utilizaría como prueba de que una PR real generada por el agente haya recorrido de principio a fin el nuevo revisor.
+
+### La Action oficial frente a nuestra comparación
+
+En la [PR #219](https://github.com/davidop/academyverso-2026/pull/219#issuecomment-7603154857) he probado también la Action nativa fijada a la versión 0.4.0, con snapshots y comentario automático. La ejecución sobre el merge commit produjo:
+
+| Proyección | Entidades | Relaciones |
+| --- | ---: | ---: |
+| Agentic workflows | 9 | 0 |
+| CI workflows | 5 | 4 |
+| Coordinador Planet Factory | 12 | 19 |
+| Mapa del repositorio | 318 | 317 |
+
+![Snapshot del coordinador generado por la Action nativa](https://github.com/davidop/academyverso-2026/raw/5762258532efc3bcf29a1262430ace3aeac6971d/pull/219/planet-factory-coordinator.light.png)
+
+La [ejecución real](https://github.com/davidop/academyverso-2026/actions/runs/48666005678) pasó. El snapshot es una representación del estado del merge commit, no una visualización de los cambios base/head. Ambas cosas tienen sentido, pero resuelven preguntas distintas.
+
+También hemos ampliado el revisor estructural de AcademyVerso para que genere PNG y HTML únicamente para las comparaciones con cambios. Las PRs de prueba no cumplían las condiciones para activar el revisor de propuestas agénticas, por lo que queda por observar ese flujo completo en una PR real. No he provocado una ejecución de Haiku o del flujo de riesgo para simularla.
+
+## El HTML debería estar a un clic de la PR
+
+Projections exporta un documento autocontenido con `--html`. No es solo un diagrama: incluye el visor, sus scripts, WebAssembly y los datos. Permite explorar los elementos y, cuando el renderer lo admite, cambiar de vista o reproducir la transición. Está diseñado para abrirse localmente sin servidor.
+
+La [Action del proyecto](https://github.com/githubnext/projections/blob/v0.4.0/docs/setup/ci.md) ya puede publicar snapshots y un comentario. También acepta `hosted-url` si disponemos de un visor externo, pero no nos crea ese servicio. Las versiones anteriores comparaban directamente dentro de la Action; en la v0.4.0 ese modo desapareció y cada ejecución produce la extracción de su propio commit.
+
+El 26 de febrero de 2026 GitHub [introdujo los artefactos individuales sin ZIP](https://blog.github.com/changelog/2026-02-26-github-actions-now-supports-uploading-and-downloading-non-zipped-artifacts/). Podemos utilizar la URL devuelta por la Action directamente en la PR:
+
+```yaml
+- uses: actions/upload-artifact@v7
+  id: review
+  with:
+    path: projections/pr-diff.html
+    archive: false
+    retention-days: 30
+```
+
+La [PR #413](https://github.com/svg153/canvas-software-factory/pull/413) explora exactamente esa alternativa con el HTML real del diff. El comentario conserva el PNG para quien solo necesita un vistazo y añade un enlace específico al documento, con autenticación y caducidad de GitHub. Queda por comprobar el render interactivo en el navegador; subir un HTML no demuestra que funcionen sus scripts en el visor de GitHub.
+
+## Los Issue Artifacts como contexto del cambio
+
+El [10 de diciembre de 2026 GitHub anunció la disponibilidad general de Issue Artifacts](https://blog.github.com/changelog/2026-12-10-issue-artifacts-ga/). Se pueden adjuntar documentos Markdown, planes, enlaces y HTML autocontenido, con URL propia e historial de versiones. En GitHub.com el HTML se abre inicialmente como código fuente y el usuario selecciona Preview para ejecutarlo en un sandbox.
+
+Esto me parece útil para conservar la arquitectura que pretendemos construir en la issue, enlazarla desde la PR y comparar lo planificado con la implementación.
+
+```bash
+gh issue artifact create 364 planned-architecture.html \
+  --repo svg153/canvas-software-factory \
+  --name "Arquitectura objetivo"
+```
+
+Es un ejemplo documentado, no una operación que hayamos ejecutado. No he encontrado soporte documentado para adjuntar esos mismos Issue Artifacts directamente a una PR. Tampoco he verificado que GitHub acepte los documentos de 4–5 MB de Projections ni que permita su Worker, WASM y frames en el sandbox. GitHub Agentic Workflows tiene además un límite configurable de tamaño para sus safe outputs (por defecto 1 MiB); no lo confundiría con un límite del API de GitHub.
+
+Para las pruebas, utilizaría primero un documento pequeño y luego el HTML real, compararía la respuesta del API y la experiencia del visor. Si no funciona, dejaría un resumen compacto o un artefacto de tipo enlace en la issue, sin duplicar megabytes en su historial.
+
+## Qué conservar y durante cuánto tiempo
+
+Los artefactos de Actions y los de las issues tienen objetivos diferentes. El HTML de cada revisión de una PR puede caducar; la arquitectura aprobada y las decisiones de diseño quizá deban permanecer.
+
+Mi propuesta inicial:
+
+- Un comentario actualizado por PR, no uno por cada push.
+- HTML individual y ZIP de evidencia con 30 días de retención. Si caduca mientras la PR sigue abierta, regenerar para los SHA actuales.
+- PNG para un vistazo rápido, sin exigir abrir el HTML. Las imágenes guardadas en commits no tienen la caducidad de Actions: hace falta una política de limpieza y borrar una referencia no garantiza borrar inmediatamente sus objetos Git.
+- Conservar en la issue el plan aprobado y un resumen de la validación final, no cada resultado intermedio.
+- Si necesitamos servir el visor sin descarga y el mecanismo de Actions no basta, evaluar un origen aislado con autenticación y TTL. Para repositorios privados, no publicar el HTML ni los datos en un sitio público.
+
+No habilitaría un servicio de hosting ni borraría ramas históricas antes de validar esa necesidad. En particular, las imágenes que se utilizan como evidencias de los artículos tienen que seguir accesibles.
+
+## ¿En qué orden revisaría una PR?
+
+Primero comprobaría qué proyecciones se han ejecutado, cuáles han fallado y qué alcance tienen. Después abriría la comparativa de estructura para entender los cambios relevantes. A partir de ahí iría a los archivos y líneas que necesitan una revisión más profunda.
+
+Una proyección sin cambios no es una aprobación. Puede no representar la lógica que se ha modificado. Una regla que pasa tampoco implica que toda la arquitectura cumpla su intención.
+
+Para comprobar si esta experiencia reduce el cuello de botella, necesitamos medir PRs comparables: tiempo hasta entender el cambio, tiempo de revisión activa, archivos consultados, hallazgos válidos y defectos que escapan. También hay que contar los falsos negativos y los costes de generar la evidencia. No utilizaría el tiempo que tarda el extractor como sustituto de esos datos.
+
+## Referencias
+
+- [Projections: páginas HTML](https://github.com/githubnext/projections/blob/v0.4.0/docs/runner/html-pages.md)
+- [Projections: integración CI](https://github.com/githubnext/projections/blob/v0.4.0/docs/setup/ci.md)
+- [GitHub Actions: artefactos sin ZIP](https://blog.github.com/changelog/2026-02-26-github-actions-now-supports-uploading-and-downloading-non-zipped-artifacts/)
+- [GitHub: Issue Artifacts GA](https://blog.github.com/changelog/2026-12-10-issue-artifacts-ga/)
+- [GitHub Docs: Issue Artifacts](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/using-artifacts-with-issues)
+- [GitHub Agentic Workflows: Safe Outputs](https://github.github.io/gh-aw/reference/safe-outputs/)
+- [Comentario con el diff real de Canvas](https://github.com/svg153/canvas-software-factory/pull/412#issuecomment-7603118714)
+- [Comentario nativo de AcademyVerso](https://github.com/davidop/academyverso-2026/pull/219#issuecomment-7603154857)
