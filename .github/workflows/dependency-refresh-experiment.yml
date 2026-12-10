@@ -26,7 +26,7 @@ jobs:
           const p=JSON.parse(fs.readFileSync('package.json'));
           for (const section of ['dependencies','devDependencies']) {
             for (const [name,old] of Object.entries(p[section])) {
-              const major=old.match(/\d+/)[0];
+              const major=name==='mermaid'?'12':old.match(/\d+/)[0];
               const raw=JSON.parse(execFileSync('npm',['view',name+'@'+major,'version','--json'],{encoding:'utf8'}));
               const versions=(Array.isArray(raw)?raw:[raw]).filter(v=>/^\d+\.\d+\.\d+$/.test(v));
               const v=versions.at(-1);
@@ -35,6 +35,10 @@ jobs:
               console.log(name,old,'=>',v);
             }
           }
+          const css=JSON.parse(execFileSync('npm',['view','css-what','version','--json'],{encoding:'utf8'}));
+          console.log('css-what override',css);
+          p.overrides={...p.overrides,'css-what':css};
+          console.log('Mermaid peer compatibility',execFileSync('npm',['view','astro-mermaid@'+p.dependencies['astro-mermaid'],'peerDependencies','--json'],{encoding:'utf8'}));
           fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
           JS
           npm install --package-lock-only --ignore-scripts
@@ -44,7 +48,9 @@ jobs:
         run: |
           npm ci
           npm audit
-          npm run build
+      - name: Build with upgraded dependencies
+        if: always()
+        run: npm run build
       - name: Emit exact package manifests for reviewed commit
         if: always()
         run: |
