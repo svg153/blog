@@ -98,7 +98,9 @@ Los tiempos son los de una ejecución concreta del comando `show` en ese runner.
 
 El fallo de la última prueba es interesante. Cuando pasamos documentos que contienen el resultado crudo del extractor, en lugar de documentos guardados por Projections, el CLI necesita que identifiquemos la proyección con `-p`. El piloto se ha corregido para incluir ese identificador.
 
-No considero ese primer workflow una prueba end-to-end superada. El resultado que sí está comprobado es que las dos proyecciones propias funcionan con el CLI real y que los tests unitarios pasan.
+La [segunda ejecución](https://github.com/svg153/canvas-software-factory/actions/runs/48658666588), ya con esa corrección, pasó completamente. Las extracciones tardaron 0,390 y 0,387 segundos, respectivamente. Repetir las extracciones no produjo cambios y el CLI detectó la desviación cuando eliminamos deliberadamente la fase `review` del modelo planificado. Es una prueba sintética controlada, no una desviación descubierta en producción.
+
+También se ejecutaron una comparación de GitHub Actions sobre dos commits (0,398 segundos) y el comando de exploración histórica con `--sweep` (código de salida 0). Eso comprueba que podemos ejecutar esos mecanismos, aunque todavía no hemos medido su cobertura sobre un historial representativo. La [CI general de la factoría](https://github.com/svg153/canvas-software-factory/actions/runs/48658666534) pasó y los [artefactos del piloto](https://github.com/svg153/canvas-software-factory/actions/runs/48658666588/artifacts/16461592686) contienen las evidencias JSON (retención de siete días).
 
 ## ¿Y si la arquitectura formase parte del plan?
 
@@ -150,7 +152,7 @@ Una de las cuestiones que más cuidado requiere es la confianza. Si la PR cambia
 
 Por eso la revisión debe utilizar las definiciones del commit base y mantener el código de la PR como datos, sin activar `--trust` sobre código no confiable.
 
-En la [ejecución de validación](https://github.com/davidop/academyverso-2026/actions/runs/48657984068) han pasado los tests de contrato y la compilación. El workflow estructural de esa PR estaba omitido por sus condiciones de ejecución. Todavía no lo utilizaría como prueba de que una PR real generada por el agente haya recorrido de principio a fin el nuevo revisor.
+En la [ejecución de validación](https://github.com/davidop/academyverso-2026/actions/runs/48657984068) han pasado 188 tests (101 de Planet Factory y 87 de Feature Factory) y la compilación. El workflow estructural de esa PR estaba omitido por sus condiciones de ejecución. Todavía no lo utilizaría como prueba de que una PR real generada por el agente haya recorrido de principio a fin el nuevo revisor.
 
 ## Qué más probaría antes de integrarlo de forma general
 
@@ -158,7 +160,7 @@ Hay tres capacidades que me gustaría comprobar con más detalle.
 
 La primera es el análisis histórico con `explore --sweep`. Cuando una Software Factory empieza a trabajar sobre un repositorio existente, no solo interesa saber cómo está construido hoy. También puede aportar contexto entender qué dimensiones han cambiado durante las últimas iteraciones.
 
-La segunda son las reglas estructurales. Projections está desarrollando mecanismos de verificación con reglas declarativas y salida SARIF. Antes de construir un DSL propio para políticas de arquitectura, comprobaría qué se puede reutilizar de ahí y cómo separar las reglas confiables de la revisión que se está evaluando.
+La segunda son las reglas estructurales. En la versión 0.4.0 ya está documentado `projections enforce`, que evalúa reglas declarativas sobre un modelo de estado y puede exportar resultados SARIF. No equivale a comparar dos estados y tampoco garantiza que una proyección cubra todas las propiedades relevantes. La procedencia de las reglas también importa: para evaluar una PR con una política confiable se puede explorar la evaluación de una extracción JSON mediante `--from` desde un checkout base. Antes de construir un DSL propio para políticas de arquitectura, comprobaría qué se puede reutilizar de ahí y cómo separar las reglas confiables de la revisión que se está evaluando.
 
 Y la tercera es MCP. Si todos los agentes tienen acceso al mismo modelo estructural, podríamos evitar que cada uno tenga que reconstruirlo por su cuenta. Pero no daría por hecho que MCP es la mejor vía: también podemos precalcular la extracción, guardar una caché asociada al commit y entregarla al agente cuando la necesite.
 
