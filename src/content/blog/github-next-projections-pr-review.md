@@ -95,7 +95,7 @@ El 26 de febrero de 2026 GitHub [introdujo los artefactos individuales sin ZIP](
     retention-days: 30
 ```
 
-La [PR #413](https://github.com/svg153/canvas-software-factory/pull/413) explora exactamente esa alternativa con el HTML real del diff. El comentario conserva el PNG para quien solo necesita un vistazo y añade un enlace específico al documento, con autenticación y caducidad de GitHub. Queda por comprobar el render interactivo en el navegador; subir un HTML no demuestra que funcionen sus scripts en el visor de GitHub.
+La [PR #413](https://github.com/svg153/canvas-software-factory/pull/413#issuecomment-7603733351) prueba exactamente esa alternativa con el HTML real del diff. El comentario del bot conserva el PNG y añade un [enlace directo al HTML](https://github.com/svg153/canvas-software-factory/actions/runs/48670361140/artifacts/16467158029), con autenticación y 30 días de retención. La CI pasó y los metadatos de GitHub confirman el archivo individual de 4.931.546 bytes. Una segunda ejecución lo descargó correctamente con `download-artifact@v8` y verificó su tamaño y contenido HTML. Queda por comprobar el render interactivo desde una sesión autenticada en el navegador; subir y recuperar el documento no demuestra que funcionen sus scripts en el visor de GitHub. El enlace caduca el 10 de enero de 2027, hora española.
 
 ## Los Issue Artifacts como contexto del cambio
 
@@ -109,9 +109,9 @@ gh issue artifact create 364 planned-architecture.html \
   --name "Arquitectura objetivo"
 ```
 
-Es un ejemplo documentado, no una operación que hayamos ejecutado. No he encontrado soporte documentado para adjuntar esos mismos Issue Artifacts directamente a una PR. Tampoco he verificado que GitHub acepte los documentos de 4–5 MB de Projections ni que permita su Worker, WASM y frames en el sandbox. GitHub Agentic Workflows tiene además un límite configurable de tamaño para sus safe outputs (por defecto 1 MiB); no lo confundiría con un límite del API de GitHub.
+El comando es un ejemplo documentado. Además, he probado la API REST de GitHub desde una ejecución acotada de Actions. GitHub aceptó el HTML nativo de 4.931.546 bytes con HTTP 201, sin modificarlo, como [Issue Artifact en la issue #364](https://github.com/svg153/canvas-software-factory/issues/364/artifacts/1). Esto demuestra que el tamaño de ese documento concreto no impidió su creación. No demuestra que todos sus componentes funcionen en el sandbox; queda pendiente la comprobación visual. GitHub Agentic Workflows tiene además un límite configurable de tamaño para sus safe outputs (por defecto 1 MiB); no es un límite del API REST que hemos utilizado.
 
-Para las pruebas, utilizaría primero un documento pequeño y luego el HTML real, compararía la respuesta del API y la experiencia del visor. Si no funciona, dejaría un resumen compacto o un artefacto de tipo enlace en la issue, sin duplicar megabytes en su historial.
+En la misma prueba, listar los artefactos asociados al número de la PR respondió HTTP 200, pero crear un control HTML pequeño devolvió HTTP 403 con el token que disponía de `issues: write` y `pull-requests: read`. Es una observación, no una prueba concluyente de que el producto no admita PR Artifacts. La documentación de disponibilidad general sigue describiendo issues. [Logs del experimento](https://github.com/svg153/canvas-software-factory/actions/runs/48670959612). Si el visor nativo no resulta compatible, dejaría un resumen compacto o un artefacto de tipo enlace en la issue, sin duplicar megabytes en su historial.
 
 ## Qué conservar y durante cuánto tiempo
 
