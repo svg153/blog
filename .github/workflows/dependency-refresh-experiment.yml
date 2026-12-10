@@ -1,0 +1,66 @@
+name: Dependency refresh experiment
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/dependency-refresh-experiment.yml']
+permissions:
+  contents: read
+jobs:
+  refresh:
+    if: github.event.pull_request.head.ref == 'svg153/dependency-security-refresh' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Resolve newest versions within compatible major lines
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const p=JSON.parse(fs.readFileSync('package.json'));
+          for (const section of ['dependencies','devDependencies']) {
+            for (const [name,old] of Object.entries(p[section])) {
+              const major=old.match(/\d+/)[0];
+              const raw=JSON.parse(execFileSync('npm',['view',name+'@'+major,'version','--json'],{encoding:'utf8'}));
+              const versions=(Array.isArray(raw)?raw:[raw]).filter(v=>/^\d+\.\d+\.\d+$/.test(v));
+              const v=versions.at(-1);
+              if (!v) throw Error('No stable version for '+name);
+              p[section][name]=v;
+              console.log(name,old,'=>',v);
+            }
+          }
+          fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+          JS
+          npm install --package-lock-only --ignore-scripts
+          npm update --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts || true
+      - name: Validate refreshed lockfile and report
+        run: |
+          npm ci
+          npm audit
+          npm run build
+      - name: Emit exact package manifests for reviewed commit
+        if: always()
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          for (const path of ['package.json','package-lock.json']) {
+            const bytes=fs.readFileSync(path,'utf8');
+            console.log('DEP_BEGIN '+path);
+            for (let i=0;i<bytes.length;i+=2000) console.log('DEP_DATA '+JSON.stringify(bytes.slice(i,i+2000)));
+            console.log('DEP_END '+path);
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-refresh
+          path: |
+            package.json
+            package-lock.json
