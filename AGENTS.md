@@ -55,7 +55,7 @@ Accessibility and content rules:
 - Keep Mermaid source in the Markdown article; do not commit generated SVGs when Mermaid can express the diagram cleanly.
 - Do not add per-post Mermaid scripts, CDN imports, or custom renderers. Mermaid is integrated centrally through `astro-mermaid` in `astro.config.mjs`.
 - Mermaid is rendered client-side only on pages that contain Mermaid blocks; normal Markdown/code fences continue through Astro's standard pipeline.
-- Keep `astro-mermaid` and `mermaid` compatible. `astro-mermaid@2.1.0` declares Mermaid 10/11 support, so Mermaid is intentionally pinned to `11.17.2`. Do not upgrade to Mermaid 12+ until the integration supports it and existing diagrams have been validated.
+- Keep `astro-mermaid` and `mermaid` compatible. `astro-mermaid@2.2.2` supports Mermaid 12; the current tested version is `12.4.1`. Review future major upgrades against peer support, build validation and browser rendering. Keep `securityLevel: 'strict'`.
 
 ## Social preview cards
 
