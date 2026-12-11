@@ -95,7 +95,7 @@ El 26 de febrero de 2026 GitHub [introdujo los artefactos individuales sin ZIP](
     retention-days: 30
 ```
 
-La [PR #413](https://github.com/svg153/canvas-software-factory/pull/413#issuecomment-7603733351) prueba exactamente esa alternativa con el HTML real del diff. El comentario del bot conserva el PNG y añade un [enlace directo al HTML](https://github.com/svg153/canvas-software-factory/actions/runs/48670361140/artifacts/16467158029), con autenticación y 30 días de retención. La CI pasó y los metadatos de GitHub confirman el archivo individual de 4.931.546 bytes. Una segunda ejecución lo descargó correctamente con `download-artifact@v8` y verificó su tamaño y SHA-256, coincidente con el registrado al subir el archivo. Queda por comprobar el render interactivo desde una sesión autenticada en el navegador; subir y recuperar el documento no demuestra que funcionen sus scripts en el visor de GitHub. El enlace caduca el 10 de enero de 2027, hora española.
+La [PR #413](https://github.com/svg153/canvas-software-factory/pull/413#issuecomment-7603733351) prueba exactamente esa alternativa con el HTML real del diff. El comentario del bot conserva el PNG y añade un [enlace directo al HTML](https://github.com/svg153/canvas-software-factory/actions/runs/48670361140/artifacts/16467158029), con autenticación y 30 días de retención. La CI pasó y los metadatos de GitHub confirman el archivo individual de 4.931.546 bytes. Una segunda ejecución lo descargó correctamente con `download-artifact@v8` y verificó su tamaño y SHA-256, coincidente con el registrado al subir el archivo. Después he comprobado el visor nativo de otro diff real de nuestras revisiones sintéticas en Chromium, sin conexión, con tema claro y oscuro, cambio entre Diff y Side by side y cero solicitudes externas o errores JavaScript observados. [Ejecución del laboratorio](https://github.com/svg153/canvas-software-factory/actions/runs/48686987519). Sigue pendiente la experiencia de apertura en una sesión autenticada de GitHub.com, cuyo entorno no es equivalente a abrir un archivo local. El enlace caduca el 10 de enero de 2027, hora española.
 
 ## Los Issue Artifacts como contexto del cambio
 
@@ -137,9 +137,15 @@ Mi propuesta inicial:
 - Conservar en la issue el plan aprobado y un resumen de la validación final, no cada resultado intermedio.
 - Si necesitamos servir el visor sin descarga y el mecanismo de Actions no basta, evaluar un origen aislado con autenticación y TTL. Para repositorios privados, no publicar el HTML ni los datos en un sitio público.
 
-También existe una alternativa a crear commits para las imágenes: GitHub CLI permite adjuntar PNG con `gh pr comment --attach` o `gh pr edit --attach`. Requiere acceso de escritura y una versión compatible del CLI. No he probado todavía la subida con el token de Actions. El CLI solo permite adjuntar imágenes y vídeos por esta vía; la interfaz web admite también HTML como fichero adjunto, distinto de un Issue Artifact. Y quitar el enlace de un comentario no garantiza que se borre el archivo subido.
+También existe una alternativa a crear commits para las imágenes: GitHub CLI permite adjuntar PNG con `gh pr comment --attach` o `gh pr edit --attach`. Requiere acceso de escritura y una versión compatible del CLI. La documentación del lanzamiento indica tokens OAuth de usuario o PAT clásicos, y existe una [petición upstream sobre tokens de instalación de GitHub App](https://github.com/cli/cli/issues/14309). No asumiría que GITHUB_TOKEN puede subir adjuntos ni introduciría un PAT personal para resolverlo. El CLI solo permite adjuntar imágenes y vídeos por esta vía; la interfaz web admite también HTML como fichero adjunto, distinto de un Issue Artifact. Y quitar el enlace de un comentario no garantiza que se borre el archivo subido.
 
-No habilitaría un servicio de hosting ni borraría ramas históricas antes de validar esa necesidad. En particular, las imágenes que se utilizan como evidencias de los artículos tienen que seguir accesibles.
+No habilitaría un servicio de hosting ni borraría ramas históricas antes de validar esa necesidad. En Canvas he iniciado un inventario de solo lectura para las referencias de previews propias, con 30 días desde el cierre y una lista de evidencias protegidas. El borrado sigue siendo un paso distinto.
+
+## Qué está preparando el proyecto upstream
+
+La [issue #876 de Projections](https://github.com/githubnext/projections/issues/876) ya propone un consumidor independiente de las extracciones de CI, con renderizado aislado y un publicador que no ejecuta código de la PR. Me parece la dirección correcta para reutilizar las extracciones reales de los builds y no replicar su trabajo.
+
+He preparado una propuesta para que ese consumidor admita también el HTML autocontenido como artefacto individual y enlace directo, con retención y límite de tamaño. Y una segunda propuesta para que GitHub lleve los artefactos a la interfaz de la PR, junto con evidencias de pruebas, capturas y vídeos. [Borradores de feedback y evidencias](https://github.com/svg153/canvas-software-factory/issues/421); están preparados, no publicados upstream porque la integración devolvió 403. El hilo de feedback del anuncio GA es [GitHub Community #214991](https://github.com/orgs/community/discussions/214991). En particular, las imágenes que se utilizan como evidencias de los artículos tienen que seguir accesibles.
 
 ## ¿En qué orden revisaría una PR?
 
@@ -148,6 +154,8 @@ Primero comprobaría qué proyecciones se han ejecutado, cuáles han fallado y q
 Una proyección sin cambios no es una aprobación. Puede no representar la lógica que se ha modificado. Una regla que pasa tampoco implica que toda la arquitectura cumpla su intención.
 
 Para comprobar si esta experiencia reduce el cuello de botella, necesitamos medir PRs comparables: tiempo hasta entender el cambio, tiempo de revisión activa, archivos consultados, hallazgos válidos y defectos que escapan. También hay que contar los falsos negativos y los costes de generar la evidencia. No utilizaría el tiempo que tarda el extractor como sustituto de esos datos.
+
+En el [primer laboratorio reproducible](https://github.com/svg153/canvas-software-factory/pull/420) he medido tres comparaciones sintéticas: 457 ms para añadir un job y su relación, 467 ms para eliminarlos y 453 ms para un cambio de lógica que no altera el workflow. El último produjo cero cambios estructurales. También se compararon tres commits históricos (442, 445 y 448 ms) y el adaptador de Canvas ejecutó el CLI sobre la PR real, con los SHA exactos. Estos datos no miden todavía el tiempo del reviewer ni el consumo de tokens.
 
 ## Referencias
 
