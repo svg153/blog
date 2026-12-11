@@ -94,6 +94,14 @@ Se pueden consultar el [HTML de la implementación](https://github.com/svg153/ca
 
 El experimento utiliza un extractor limitado a imports estáticos de este ejemplo. La implementación está realizada por un asistente, pero no es una ejecución autónoma de todas las fases de Canvas. Tampoco hay una aprobación humana independiente del plan. Son dos condiciones que todavía debemos probar antes de convertir esto en un mecanismo de gobernanza.
 
+### Separar intención, aprobación e implementación
+
+Una evolución del laboratorio ya está incorporada en el runner de Canvas: la [PR #424](https://github.com/svg153/canvas-software-factory/pull/424) añade un modo opcional que vincula la topología objetivo, los SHA del repositorio y las huellas del plan a un contrato con firma Ed25519. La firma de un operador externo permite avanzar de Grill a Issues; la revisión estructural posterior sigue siendo informativa, no una autorización de merge.
+
+En la [PR #425](https://github.com/svg153/canvas-software-factory/pull/425) he probado una primera interfaz de inspección de ese contrato. Una ejecución de Chromium contra el servidor real de Canvas muestra tres situaciones: firma pendiente, firma de prueba válida y modificación del plan tras la firma. También comprueba que una petición sin token sea rechazada. [Ejecución y capturas](https://github.com/svg153/canvas-software-factory/actions/runs/48701191059) (los artefactos caducan a los 30 días).
+
+No es aún una aprobación humana independiente ni una ejecución autónoma completa de un agente. La firma prueba posesión de una clave; el operador, el firmante y el controlador deben estar aislados del implementador para que el mecanismo aporte una frontera de confianza. Y un contrato que solo describe topología no sustituye los tests de comportamiento, los controles de seguridad ni la revisión de código cuando el riesgo lo requiere.
+
 ## La evidencia es parte de la entrega
 
 En [Your job is to deliver code you have proven to work](https://simonwillison.net/2025/Dec/18/code-proven-to-work/), Simon Willison insiste en que entregar una PR sin haber demostrado su funcionamiento desplaza el esfuerzo al revisor. Propone acompañar el cambio de pruebas, demostraciones y, cuando sea útil, capturas o grabaciones.
