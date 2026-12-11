@@ -73,6 +73,27 @@ Esta distinción es importante. La arquitectura que queremos tener, la arquitect
 
 Ninguna de las tres debería sustituir a las demás. Si un agente cambia el cálculo de un importe y conserva los mismos módulos y relaciones, una proyección arquitectónica puede no detectar nada. Un test de dominio tiene que cubrir ese comportamiento.
 
+### Una prueba con el modelo definido antes del código
+
+Para no quedarnos en una comparación construida después de implementar, he preparado un segundo experimento en la [PR #423 de Canvas](https://github.com/svg153/canvas-software-factory/pull/423).
+
+Partimos de un pequeño sistema ficticio de precios. En la [revisión previa a implementar](https://github.com/svg153/canvas-software-factory/commit/d7e44a12afc625395b1143948bcd64075eb726af) quedaron registrados la arquitectura actual, la objetivo y los tests de aceptación. El cambio introduce una política de precios entre el punto de entrada y el cálculo de impuestos.
+
+La [ejecución real](https://github.com/svg153/canvas-software-factory/actions/runs/48693228294) produjo cuatro resultados:
+
+| Caso | Comparación con el plan | Pruebas funcionales |
+| --- | --- | --- |
+| Implementación correcta | Sin desviaciones | Pasan |
+| Dependencia directa prohibida | Detectada por el comparador y la regla | Pasan |
+| Error de cálculo sin cambio de dependencias | Sin desviaciones | Fallan |
+| Cambio posterior de la intención | Rechazado por la verificación del plan | No aplica |
+
+Hay cuatro cambios estructurales previstos y ninguno adicional en la implementación correcta. Las dos primeras ejecuciones también revelaron errores en la configuración de Projections: el scope no admite globs y la regla necesitaba indicar el alcance directo. Los corregí y registré los hashes antes y después, sin modificar la intención ni los tests de aceptación originales.
+
+Se pueden consultar el [HTML de la implementación](https://github.com/svg153/canvas-software-factory/actions/runs/48693228294/artifacts/16476124903), el [HTML de la desviación](https://github.com/svg153/canvas-software-factory/actions/runs/48693228294/artifacts/16478360024) y el [paquete completo de evidencias](https://github.com/svg153/canvas-software-factory/actions/runs/48693228294/artifacts/16477067613). Los archivos de Actions caducan el 10 de enero de 2027; la PR y el código permiten reproducirlos.
+
+El experimento utiliza un extractor limitado a imports estáticos de este ejemplo. La implementación está realizada por un asistente, pero no es una ejecución autónoma de todas las fases de Canvas. Tampoco hay una aprobación humana independiente del plan. Son dos condiciones que todavía debemos probar antes de convertir esto en un mecanismo de gobernanza.
+
 ## La evidencia es parte de la entrega
 
 En [Your job is to deliver code you have proven to work](https://simonwillison.net/2025/Dec/18/code-proven-to-work/), Simon Willison insiste en que entregar una PR sin haber demostrado su funcionamiento desplaza el esfuerzo al revisor. Propone acompañar el cambio de pruebas, demostraciones y, cuando sea útil, capturas o grabaciones.
