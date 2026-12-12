@@ -102,6 +102,12 @@ En la [PR #425](https://github.com/svg153/canvas-software-factory/pull/425) he p
 
 No es aún una aprobación humana independiente ni una ejecución autónoma completa de un agente. La firma prueba posesión de una clave; el operador, el firmante y el controlador deben estar aislados del implementador para que el mecanismo aporte una frontera de confianza. Y un contrato que solo describe topología no sustituye los tests de comportamiento, los controles de seguridad ni la revisión de código cuando el riesgo lo requiere.
 
+La validación posterior del commit [bedd2763](https://github.com/svg153/canvas-software-factory/commit/bedd2763f6fdd089c16ee23a2f001f79bd9d0edb) pasó tanto en el [workflow de contrato y navegador](https://github.com/svg153/canvas-software-factory/actions/runs/48701354946) como en la [validación general](https://github.com/svg153/canvas-software-factory/actions/runs/48701355001). El [artefacto de navegador](https://github.com/svg153/canvas-software-factory/actions/runs/48701354946/artifacts/16480448335) caduca el 10 de enero de 2027. La PR seguía en borrador al comprobar estos resultados.
+
+Conviene distinguir tres decisiones: comprobar la integridad del contrato, autorizar una transición del proceso y aprobar el cambio de software. Una firma válida no demuestra que alguien haya entendido el diseño ni que la implementación sea segura. El panel es una instantánea de solo lectura, no una interfaz de aprobación.
+
+El propio proyecto Projections ya describe la comparación de un modelo deseado con el estado construido en su [guía beyond review](https://github.com/githubnext/projections/blob/v0.4.0/docs/guides/beyond-review.md). Lo que estoy explorando aquí es cómo integrar esa capacidad con un contrato firmado y controles negativos reproducibles dentro de un flujo agéntico.
+
 ## La evidencia es parte de la entrega
 
 En [Your job is to deliver code you have proven to work](https://simonwillison.net/2025/Dec/18/code-proven-to-work/), Simon Willison insiste en que entregar una PR sin haber demostrado su funcionamiento desplaza el esfuerzo al revisor. Propone acompañar el cambio de pruebas, demostraciones y, cuando sea útil, capturas o grabaciones.
