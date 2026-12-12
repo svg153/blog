@@ -157,6 +157,14 @@ Para comprobar si esta experiencia reduce el cuello de botella, necesitamos medi
 
 En el [primer laboratorio reproducible](https://github.com/svg153/canvas-software-factory/pull/420) he medido tres comparaciones sintéticas: 457 ms para añadir un job y su relación, 467 ms para eliminarlos y 453 ms para un cambio de lógica que no altera el workflow. El último produjo cero cambios estructurales. También se compararon tres commits históricos (442, 445 y 448 ms) y el adaptador de Canvas ejecutó el CLI sobre la PR real, con los SHA exactos. Estos datos no miden todavía el tiempo del reviewer ni el consumo de tokens.
 
+## Una guía para interpretar la evidencia
+
+Antes de abrir el diff, distinguiría tres preguntas: qué estructura observa el extractor, qué ha cambiado entre los SHA y qué propiedades se han comprobado. Un snapshot responde a la primera; una comparación responde a la segunda; una regla responde a una parte de la tercera. Ninguna sustituye una prueba funcional.
+
+Si la extracción falla o corresponde a un SHA anterior, el resultado es evidencia incompleta, no ausencia de cambios. Y si el HTML caduca, conservaría una referencia al procedimiento reproducible y al commit, no una captura sin procedencia.
+
+La siguiente entrega de la serie desarrolla cómo fijar la intención antes de implementar. La [PR #425 de Canvas](https://github.com/svg153/canvas-software-factory/pull/425) añade una interfaz de inspección de contratos; no es una funcionalidad nativa de Projections.
+
 ## Referencias
 
 - [Projections: páginas HTML](https://github.com/githubnext/projections/blob/v0.4.0/docs/runner/html-pages.md)
