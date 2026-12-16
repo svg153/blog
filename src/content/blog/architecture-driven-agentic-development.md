@@ -124,6 +124,14 @@ No basta con adjuntar evidencias. Hay que saber quién las produjo, para qué co
 
 En las pruebas con Issue Artifacts he encontrado incluso un ejemplo de por qué importa esa distinción: el HTML embebido devuelto por la API no coincidía byte a byte con el original, mientras que el archivo individual de Actions sí conservaba su hash. La evidencia debería permitir comprobar esas diferencias, no ocultarlas.
 
+## Cuando declarar una revisión no es suficiente
+
+En el [ejemplo genérico de Canvas #479](https://github.com/svg153/canvas-software-factory/pull/479) hemos añadido una prueba complementaria. El modelo inicial declara implementación, revisión y entrega. Una variante elimina review. Otra conserva review, pero añade una transición directa de implement a deliver.
+
+La [ejecución con Projections v0.6.0](https://github.com/svg153/canvas-software-factory/actions/runs/49687756070) confirma una diferencia importante: la regla nativa de existencia avisa cuando desaparece review, pero pasa si review sigue declarada aunque exista el bypass. Un análisis independiente de alcanzabilidad sobre el grafo declarado encuentra el camino que evita revisión y lo muestra en un HTML de conformidad. Los 15 tests del laboratorio y los casos nativos pasan. Es una propiedad del modelo, no una prueba de que el runtime ejecute o impida esos caminos.
+
+Con [Issue Artifacts](https://blog.github.com/changelog/2026-12-10-issue-artifacts-ga/) y la [preview de PR Artifacts](https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/) podemos plantear una interfaz para la intención y otra para la evidencia del resultado. El contrato canónico y la autorización no deben depender de una página mutable. El publicador nativo que propone Projections [#1198](https://github.com/githubnext/projections/pull/1198) está todavía sin release; no vamos a duplicarlo. El prototipo de Canvas se centra en conformidad, alcance, testigos y límites, no en reimplementar el motor.
+
 ## ¿Qué papel queda para el humano?
 
 En un entorno enterprise, el objetivo no sería aprobar más PRs simplemente porque se generan más rápido. El objetivo sería dedicar el esfuerzo humano a las decisiones que realmente requieren conocimiento del negocio, del sistema y del riesgo.
