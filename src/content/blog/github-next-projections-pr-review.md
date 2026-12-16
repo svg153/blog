@@ -125,6 +125,12 @@ No he aislado aún la transformación concreta ni probado la interacción en el 
 
 [Logs de creación en issue](https://github.com/svg153/canvas-software-factory/actions/runs/48670959612), [creación en PR](https://github.com/svg153/canvas-software-factory/actions/runs/48671062361) y [diagnóstico de integridad](https://github.com/svg153/canvas-software-factory/actions/runs/48671465416). El workflow temporal de pruebas se ha retirado. Los dos artefactos de prueba se conservan para inspección.
 
+## Actualización del 16 de diciembre: v0.6.0 y PR Artifacts
+
+La [release v0.6.0](https://github.com/githubnext/projections/releases/tag/v0.6.0) ofrece un productor y un consumidor separados con compare, publish y comment, y exportación HTML opcional. Canvas ya tiene la integración en [#464](https://github.com/svg153/canvas-software-factory/pull/464); los runs base han producido artefactos y el consumidor se ha ejecutado. La [PR #478](https://github.com/svg153/canvas-software-factory/pull/478) reduce permisos y explicita la confianza. En AcademyVerso, [#220](https://github.com/davidop/academyverso-2026/pull/220) prepara la migración y el replay histórico de una PR de agente, no una revisión en vivo demostrada todavía.
+
+GitHub ha anunciado [Pull Request Artifacts en preview pública](https://github.blog/changelog/2026-12-15-pull-request-artifacts-public-preview/). El experimento anterior con la API de Issue Artifacts es histórico y no describe el contrato de la nueva API de PR Artifacts. Hay una limitación abierta: [Projections #1181](https://github.com/githubnext/projections/issues/1181) informa de incompatibilidad de los visores con las restricciones del sandbox; el equipo trabaja en el soporte. Mantendría de momento el comentario y los Actions artifacts como fallback. No afirmo que el HTML de Projections ya funcione en la pestaña Artifacts.
+
 ## Qué conservar y durante cuánto tiempo
 
 Los artefactos de Actions y los de las issues tienen objetivos diferentes. El HTML de cada revisión de una PR puede caducar; la arquitectura aprobada y las decisiones de diseño quizá deban permanecer.
