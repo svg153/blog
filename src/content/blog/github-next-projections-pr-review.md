@@ -171,6 +171,12 @@ Para comprobar si esta experiencia reduce el cuello de botella, necesitamos medi
 
 En el [primer laboratorio reproducible](https://github.com/svg153/canvas-software-factory/pull/420) he medido tres comparaciones sintéticas: 457 ms para añadir un job y su relación, 467 ms para eliminarlos y 453 ms para un cambio de lógica que no altera el workflow. El último produjo cero cambios estructurales. También se compararon tres commits históricos (442, 445 y 448 ms) y el adaptador de Canvas ejecutó el CLI sobre la PR real, con los SHA exactos. Estos datos no miden todavía el tiempo del reviewer ni el consumo de tokens.
 
+## Más de una vista para una PR agéntica
+
+En el [laboratorio de AcademyVerso](https://github.com/davidop/academyverso-2026/pull/222) he reproducido tres PRs históricas del desarrollo agéntico: #184 (Singularidad 404), #193 (Panal) y #153 (gobernanza). La [misma ejecución](https://github.com/davidop/academyverso-2026/actions/runs/49691514987) ha pasado con v0.6.0 y v0.7.0-rc.3, con los mismos recuentos en las cinco vistas evaluadas: 9/11/26 cambios de repository-map; 6 y 2 cambios de la vista WorldSpec (3 y 1 nuevas capacidades, respectivamente, más sus relaciones); #153 muestra también 2 cambios de agentic-workflows y 1 del coordinador. La vista WorldSpec lee estáticamente el literal FEATURES de los commits originales, sin ejecutar su código. No prueba el renderizado del objeto ni la autorización. Son reproducciones posteriores, no comentarios originales ni una nueva ejecución del agente.
+
+Las imágenes del comentario son el acceso principal; HTML y JSON quedan como evidencia adicional. La [respuesta de Alex](https://github.com/githubnext/projections/issues/1181#issuecomment-7755272265) confirma las restricciones del sandbox y la intención de validar el soporte nativo con Canvas y AcademyVerso tras su publicación.
+
 ## Una guía para interpretar la evidencia
 
 Antes de abrir el diff, distinguiría tres preguntas: qué estructura observa el extractor, qué ha cambiado entre los SHA y qué propiedades se han comprobado. Un snapshot responde a la primera; una comparación responde a la segunda; una regla responde a una parte de la tercera. Ninguna sustituye una prueba funcional.
