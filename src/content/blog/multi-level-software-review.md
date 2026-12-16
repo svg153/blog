@@ -1,0 +1,77 @@
+---
+title: "¿Y si revisáramos el software por niveles, como hacemos con la arquitectura?"
+description: "Multi-Level Software Review: una propuesta inspirada en C4 para revisar cambios de agentes sin perder el acceso al código."
+date: "2026-12-16"
+draft: true
+tags: ["AI", "Agents", "Code Review", "Software Architecture", "AI-SDLC"]
+---
+
+Si una PR tiene 500 líneas, ¿deberíamos empezar siempre por la primera?
+
+Cuando un agente escribe una funcionalidad, a menudo utilizamos otro agente para resumirla, un tercero para revisarla y finalmente una persona que tiene que decidir si puede integrarse. Lo que me gustaría cambiar no es eliminar el último paso, sino mejorar cómo llegamos a él.
+
+En arquitectura llevamos años trabajando con representaciones a diferentes niveles de abstracción. El [C4 Model de Simon Brown](https://c4model.com/) separa contexto, contenedores, componentes y código. No necesitamos dibujar todas las clases para entender cómo encaja un sistema en su entorno.
+
+Me interesa trasladar esa idea a la experiencia de revisión. No propongo una extensión oficial de C4 ni que un diagrama pueda reemplazar una revisión de seguridad. Propongo una manera de organizar preguntas y evidencias.
+
+## Una revisión que empieza por la intención
+
+| Nivel | Pregunta | Evidencias |
+| --- | --- | --- |
+| 0. Intención | ¿Qué necesidad queremos resolver? | Issue, criterios de aceptación y contrato aprobado |
+| 1. Sistema | ¿Qué cambia en el comportamiento observable y las fronteras? | Casos funcionales, APIs, interacción y despliegue |
+| 2. Arquitectura | ¿Qué servicios, módulos o dependencias cambian? | Comparaciones estructurales, reglas y mapas |
+| 3. Implementación | ¿Dónde están los cambios que merecen inspección? | AST, entidades, diffs, código y análisis estático |
+| 4. Evidencia y decisión | ¿Qué sabemos, qué falta y quién decide? | Resultados vinculados a commits, riesgos y autorización |
+
+El último nivel es transversal: podemos consultar evidencia en cualquier momento. No es necesario recorrer todos los niveles secuencialmente. Un cambio de autenticación puede exigir bajar directamente a código, y un problema de producto puede exigir volver al nivel de intención.
+
+## Tres PRs de AcademyVerso
+
+En [nuestro laboratorio](https://github.com/davidop/academyverso-2026/pull/222#issuecomment-7755688880) he reproducido tres cambios históricos.
+
+- Singularidad 404 (#184): nueve registros de cambio en el mapa y seis en WorldSpec, correspondientes a tres capacidades declaradas y sus relaciones.
+- Panal (#193): once registros en el mapa y dos en la nueva vista de capacidades, correspondientes a una capacidad y su relación.
+- Gobernanza agéntica (#153): veintiséis registros en el mapa, dos en workflows agénticos y uno en el coordinador.
+
+![Tres nuevas capacidades declaradas en WorldSpec](https://raw.githubusercontent.com/davidop/academyverso-2026/65657d9c089b67d55388078569bb872ae7f6a9af/pull/184/replay-49691514987/world-capabilities.light.png)
+
+Las [ejecuciones de v0.6.0 y v0.7.0-rc.3](https://github.com/davidop/academyverso-2026/actions/runs/49691514987) produjeron iguales recuentos en estos casos. No son un benchmark de productividad ni una prueba de equivalencia completa de versiones.
+
+Cada vista responde a una pregunta distinta. La del contrato WorldSpec ayuda a identificar qué capacidad nueva pretende incorporar la PR. El mapa señala dónde mirar. Los workflows permiten revisar cambios declarados en la ejecución y coordinación de agentes.
+
+Ninguna de ellas confirma que un objeto cósmico se renderice correctamente. Para ello necesitamos ejecutar los tests y observar la aplicación. La [integración #223](https://github.com/davidop/academyverso-2026/pull/223) lleva el extractor al flujo habitual con código confiable, pero la primera revisión automática de una nueva PR todavía debe verificarse.
+
+## La diferencia entre un mapa y un contrato
+
+C4 ayuda a comunicar cómo entendemos una arquitectura. [Structurizr](https://structurizr.com/) y [LikeC4](https://github.com/likec4/likec4) permiten modelarla explícitamente. [GitHub Next Projections](https://github.com/githubnext/projections) extrae representaciones del repositorio y compara revisiones.
+
+No son herramientas equivalentes. El modelo declarado puede contener intención que el código aún no cumple; el modelo extraído solo observa las propiedades de su extractor. Quiero poder comparar ambos cuando haya una correspondencia verificable, no asumir que un diagrama extraído refleja toda la arquitectura.
+
+También hay herramientas especializadas que merece la pena reutilizar: [Difftastic](https://github.com/Wilfred/difftastic) ayuda a interpretar cambios sintácticos; [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) examina dependencias y reglas. Projections puede complementarlas, no sustituir cada una.
+
+## Por qué una regla que pasa no basta
+
+En [Canvas #479](https://github.com/svg153/canvas-software-factory/pull/479) hemos probado una regla que exige una fase review cuando existe implement. Funciona al eliminar la fase. Pero cuando conservamos review y añadimos una transición directa de implement a deliver, la regla pasa.
+
+El análisis independiente de caminos encuentra un testigo del bypass. El [experimento](https://github.com/svg153/canvas-software-factory/actions/runs/49691771357) combina resultados nativos, SARIF y una vista HTML precalculada. Los 19 tests propios y dos casos nativos pasaron. Esta comprobación solo habla del grafo declarado, no de la ejecución efectiva del runtime.
+
+Ese es el tipo de escalada que quiero en un sistema de revisión: una regla positiva no debe ocultar una propiedad que no ha comprobado. Y una extracción ausente no equivale a cero cambios.
+
+## Cómo aplicarlo sin crear más burocracia
+
+Empezaría con una vista resumen en la conversación de la PR. Cada hallazgo debería señalar su alcance, los commits y, cuando sea posible, el archivo o entidad de origen. Al abrirlo, el revisor puede navegar a más detalle, ver la comparación, consultar los tests o abrir el diff.
+
+El criterio para profundizar no debería ser únicamente el tamaño del cambio. Un cambio pequeño en autorización, persistencia, límites de gasto o configuración de agentes puede requerir más revisión que una refactorización extensa y bien cubierta.
+
+Separaría cuatro estados: conforme para una propiedad específica, desviación observada, evidencia incompleta y fuera de alcance. Ninguno representa automáticamente una decisión de merge.
+
+Este enfoque encaja con la idea de sensores computacionales y feedback que describe [Birgitta Böckeler en Harness engineering](https://martinfowler.com/articles/harness-engineering.html). La decisión humana sigue siendo parte del sistema; el objetivo es darle mejores instrumentos, no delegarla a un semáforo.
+
+## Qué medir antes de afirmar que funciona
+
+Compararía revisiones de cambios equivalentes con el diff convencional y con una vista multinivel, asignando tareas y orden de manera equilibrada. Mediría el tiempo hasta localizar el cambio relevante, hallazgos válidos, errores omitidos, falsas alarmas y tiempo total de generar y consultar evidencia. Incluiría cambios de lógica invisibles para los extractores y casos de evidencia desactualizada.
+
+Para agentes, mediría también tokens reales, llamadas a herramientas y calidad del resultado, contando extracción y preparación del contexto. No tengo todavía resultados de ese benchmark.
+
+Me interesa llegar a un punto en el que podamos empezar una revisión por la pregunta adecuada y bajar al código cuando sea necesario. No revisar menos porque el código lo haya escrito un agente, sino revisar con mejores mecanismos para entender lo que está cambiando.
