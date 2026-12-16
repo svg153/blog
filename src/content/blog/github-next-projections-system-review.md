@@ -53,7 +53,19 @@ La [primera ejecución](https://github.com/svg153/canvas-software-factory/action
 
 No es un benchmark de rendimiento ni una medición de ahorro de tokens. Es una primera comprobación de que podemos definir qué observar sin desarrollar un nuevo visor o comparador.
 
-La [galería de Projections](https://github.com/githubnext/projections/blob/main/docs/gallery.md) contiene ejemplos de cambios en workflows, planes de Terraform, APIs y políticas. Hay diferencias que pueden entenderse mucho mejor a partir de sus relaciones que a partir de las líneas modificadas. Para otras, como un error lógico en una condición, seguiremos necesitando leer el código.
+La [galería de Projections](https://github.com/githubnext/projections/blob/v0.6.0/docs/gallery.md) contiene ejemplos de cambios en workflows, planes de Terraform, APIs y políticas. Hay diferencias que pueden entenderse mucho mejor a partir de sus relaciones que a partir de las líneas modificadas. Para otras, como un error lógico en una condición, seguiremos necesitando leer el código.
+
+## Tres casos concretos, y una limitación importante
+
+En el [laboratorio público #420](https://github.com/svg153/canvas-software-factory/pull/420) comparamos cambios controlados con el CLI real: añadir un job (457 ms), eliminarlo (467 ms) y cambiar solo lógica (453 ms). El tercer caso no produjo cambios en la proyección. Los tiempos corresponden al [run 48686987519](https://github.com/svg153/canvas-software-factory/actions/runs/48686987519), no a un benchmark de productividad. También probamos el adaptador real del runner y el visor offline con Chromium.
+
+En [AcademyVerso #218](https://github.com/davidop/academyverso-2026/pull/218) incorporamos una revisión estructural independiente y advisory, en paralelo a Haiku. Cuatro proyecciones estáticas observan workflows y mapa del repositorio. La [PR #220](https://github.com/davidop/academyverso-2026/pull/220) propone migrar a v0.6.0 y acercar la evidencia a las PRs generadas por el agente, incluidas las draft. No está todavía validada de extremo a extremo.
+
+Para reproducir el ejemplo sin conocer Canvas, he preparado un [pipeline genérico con extractor, regla y fixtures](https://github.com/svg153/canvas-software-factory/pull/479). En un modelo sintético se elimina la fase review y se añade una transición directa de implement a deliver. La regla comprueba la presencia declarada de review, no su ejecución real. Las nueve pruebas locales del prototipo anterior pasaron; la nueva PR incluye validación del CLI oficial pendiente de resultados.
+
+## Qué ha cambiado en v0.6.0
+
+La [release v0.6.0](https://github.com/githubnext/projections/releases/tag/v0.6.0) separa productor, comparación, publicación y comentario. La CI extrae su commit y el consumidor combina artefactos sin ejecutar código de la PR. Puede generar HTML interactivo opcional. En Canvas, la [PR #464](https://github.com/svg153/canvas-software-factory/pull/464) ya está integrada. La [ejecución base](https://github.com/svg153/canvas-software-factory/actions/runs/49451504692) publicó el artefacto `projections` y el [consumidor](https://github.com/svg153/canvas-software-factory/actions/runs/49446929798) ejecutó compare, publish y comment. Todavía no he confirmado un HTML nativo de una proyección cambiada en ese run. La [PR #478](https://github.com/svg153/canvas-software-factory/pull/478) propone reducir permisos y explicitar la confianza de los extractores.
 
 ## No es la única forma de revisar la arquitectura
 
@@ -83,6 +95,6 @@ En los siguientes artículos de esta serie entraré en dos cuestiones por separa
 ## Referencias
 
 - [GitHub Next Projections](https://github.com/githubnext/projections)
-- [Galería de renderers](https://github.com/githubnext/projections/blob/main/docs/gallery.md)
+- [Galería de renderers](https://github.com/githubnext/projections/blob/v0.6.0/docs/gallery.md)
 - [Análisis de Sulat](https://news.sulat.com/2026/12/10/github-next-projections/)
 - [Primer piloto de Canvas](https://github.com/svg153/canvas-software-factory/pull/408)
