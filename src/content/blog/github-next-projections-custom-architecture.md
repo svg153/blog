@@ -138,6 +138,14 @@ La [CI del adaptador](https://github.com/svg153/canvas-software-factory/actions/
 
 Por ahora el visor interactivo permanece fuera del Canvas. No introduciría HTML generado por el repositorio en el mismo origen de la aplicación sin estudiar antes su aislamiento.
 
+## Un ejemplo genérico reproducible con v0.6.0
+
+He preparado un [pipeline autocontenido](https://github.com/svg153/canvas-software-factory/pull/479), sin dependencias de Canvas. El extractor lee fases y transiciones declaradas de un JSON, el renderer graph es el de Projections y una regla advisory exige que exista review si existe implement.
+
+La [CI del ejemplo](https://github.com/svg153/canvas-software-factory/actions/runs/49684442829) verificó el digest del CLI 0.6.0, nueve tests de Node, determinismo, alcance de lectura y dos casos nativos de reglas. El modelo original pasó. Al eliminar review y conectar implement directamente con deliver, la regla emitió un aviso y el comparador detectó cuatro cambios: tres eliminaciones y una adición. También se exportaron SARIF, PNG y HTML. El primer intento de CI falló porque enforce --from recibió el documento guardado con su envelope y digest; al extraer su campo extraction funcionó. Conservo ambos documentos para no perder procedencia.
+
+La regla comprueba existencia declarada, no que todos los caminos de ejecución pasen por review. Una fase presente pero desconectada es un caso que debemos probar por separado. El prototipo de vista de conformidad es HTML estático independiente, no un renderer nativo ni una prueba del sandbox de GitHub.
+
 ## Qué queda por demostrar
 
 El ejemplo Planned vs. Built es una prueba sintética. Lo siguiente sería partir de una arquitectura objetivo aprobada en una issue real, pedir a un agente que implemente el cambio y comprobar si la estructura obtenida coincide con ella.
