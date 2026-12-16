@@ -71,6 +71,12 @@ La imagen está en el [comentario de #220](https://github.com/davidop/academyver
 
 La [release v0.6.0](https://github.com/githubnext/projections/releases/tag/v0.6.0) separa productor, comparación, publicación y comentario. La CI extrae su commit y el consumidor combina artefactos sin ejecutar código de la PR. Puede generar HTML interactivo opcional. En Canvas, la [PR #464](https://github.com/svg153/canvas-software-factory/pull/464) ya está integrada. La [ejecución base](https://github.com/svg153/canvas-software-factory/actions/runs/49451504692) publicó el artefacto `projections` y el [consumidor](https://github.com/svg153/canvas-software-factory/actions/runs/49446929798) ejecutó compare, publish y comment. Todavía no he confirmado un HTML nativo de una proyección cambiada en ese run. La [PR #478](https://github.com/svg153/canvas-software-factory/pull/478) propone reducir permisos y explicitar la confianza de los extractores.
 
+## Varias vistas del mismo cambio, no una sola imagen
+
+En el [laboratorio de AcademyVerso](https://github.com/davidop/academyverso-2026/pull/222) he reproducido tres PRs históricas del desarrollo agéntico: #184 (Singularidad 404), #193 (Panal) y #153 (gobernanza). La [misma ejecución](https://github.com/davidop/academyverso-2026/actions/runs/49691514987) ha pasado con v0.6.0 y v0.7.0-rc.3, con los mismos recuentos en las cinco vistas evaluadas: 9/11/26 cambios de repository-map; 6 y 2 cambios de la vista WorldSpec (3 y 1 nuevas capacidades, respectivamente, más sus relaciones); #153 muestra también 2 cambios de agentic-workflows y 1 del coordinador. La vista WorldSpec lee estáticamente el literal FEATURES de los commits originales, sin ejecutar su código. No prueba el renderizado del objeto ni la autorización. Son reproducciones posteriores, no comentarios originales ni una nueva ejecución del agente.
+
+La [web oficial](https://projections.githubnext.com/) y la [galería de renderers de v0.6.0](https://github.com/githubnext/projections/blob/v0.6.0/docs/gallery.md) permiten explorar otros dominios: API, bases de datos, dependencias, infraestructura y políticas de runtime. Esos ejemplos son del proyecto upstream, no resultados nuestros.
+
 ## No es la única forma de revisar la arquitectura
 
 Hay bastante trabajo previo que merece la pena mirar antes de construir otro sistema de análisis.
