@@ -144,7 +144,7 @@ He preparado un [pipeline autocontenido](https://github.com/svg153/canvas-softwa
 
 La [CI del ejemplo](https://github.com/svg153/canvas-software-factory/actions/runs/49684442829) verificó el digest del CLI 0.6.0, nueve tests de Node, determinismo, alcance de lectura y dos casos nativos de reglas. El modelo original pasó. Al eliminar review y conectar implement directamente con deliver, la regla emitió un aviso y el comparador detectó cuatro cambios: tres eliminaciones y una adición. También se exportaron SARIF, PNG y HTML. El primer intento de CI falló porque enforce --from recibió el documento guardado con su envelope y digest; al extraer su campo extraction funcionó. Conservo ambos documentos para no perder procedencia.
 
-La regla comprueba existencia declarada, no que todos los caminos de ejecución pasen por review. Una fase presente pero desconectada es un caso que debemos probar por separado. El prototipo de vista de conformidad es HTML estático independiente, no un renderer nativo ni una prueba del sandbox de GitHub.
+La regla comprueba existencia declarada, no que todos los caminos de ejecución pasen por review. La nueva iteración de #479 incluye un segundo fixture: review sigue declarado, pero existe una transición directa de implement a deliver. La hipótesis es que la regla de existencia pasa y un análisis independiente de caminos detecta el bypass; la validación del nuevo commit está pendiente. No implica que el runtime ejecute esos caminos. El prototipo de vista de conformidad es HTML estático independiente, no un renderer nativo ni una prueba del sandbox de GitHub.
 
 ## Qué queda por demostrar
 
