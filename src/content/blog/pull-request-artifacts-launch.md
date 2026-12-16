@@ -19,3 +19,9 @@ Hay un matiz importante: los visores HTML actuales de Projections todavía puede
 Lo que me interesa a futuro es usar Issue Artifacts para documentar la intención antes de implementar y PR Artifacts para presentar lo construido: comparaciones, tests, riesgos y evidencia vinculada al commit. No como sustituto de la aprobación humana, sino como una mejor forma de revisar el trabajo de los agentes.
 
 Es una preview pública y puede cambiar. Consulta la [documentación](https://docs.github.com/en/rest/pulls/artifacts) antes de integrar la API. Nuestro diseño en [Canvas #479](https://github.com/svg153/canvas-software-factory/pull/479) es aún una propuesta, no una integración desplegada.
+
+## Actualización: soporte nativo en desarrollo
+
+El equipo ha abierto tres PRs encadenadas: [host #1196](https://github.com/githubnext/projections/pull/1196), [exportación #1197](https://github.com/githubnext/projections/pull/1197) y [publicación #1198](https://github.com/githubnext/projections/pull/1198). Proponen compilar el motor a JavaScript, usar frames srcdoc, generar `--pr-artifact` y activar `pr-artifacts: true` en el workflow. Las imágenes y el resumen seguirían disponibles si no puede arrancar el visor. No están en v0.6.0; la integración está prevista después de v0.7.0. Esperaré a la release correspondiente para comprobarlo.
+
+Mientras tanto, en [AcademyVerso](https://github.com/davidop/academyverso-2026/pull/220#issuecomment-7754768673) ya podemos mostrar el PNG de una comparación histórica directamente en la conversación de una PR, con el HTML opcional como descarga. El productor de main ya ha generado su baseline después del merge, pero falta comprobar la publicación automática de una nueva PR del agente. El prototipo de conformidad de Canvas seguirá siendo una vista de evidencias de intención y reglas, no una copia del nuevo visor de Projections.
