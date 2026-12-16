@@ -1,0 +1,21 @@
+---
+title: "GitHub Pull Request Artifacts: de revisar código a revisar evidencias"
+description: "Cómo encaja una pestaña de evidencias en el desarrollo agéntico."
+date: "2026-12-16"
+draft: true
+tags: ["GitHub", "AI", "Agents", "Code Review"]
+---
+
+**¿Dónde están las evidencias de que una pull request generada por un agente hace lo que tenía que hacer?**
+
+Muchas veces están repartidas entre comentarios, logs de CI, capturas, ficheros descargables y despliegues de preview. GitHub ha anunciado la preview pública de [Pull Request Artifacts](https://github.blog/changelog/2026-12-15-pull-request-artifacts-public-preview/), una pestaña para adjuntar documentos Markdown y HTML a una PR, con posibilidad de asociarlos a commits concretos.
+
+Me interesa especialmente porque justo estos días he estado experimentando con [GitHub Next Projections](https://github.com/githubnext/projections). En [Canvas #413](https://github.com/svg153/canvas-software-factory/pull/413) conseguimos entregar un visor HTML individual de 4.931.546 bytes mediante Actions y comprobar que el SHA-256 coincidía al descargarlo. Era una forma de acercar la evidencia al revisor, pero seguíamos dependiendo de un enlace desde el comentario.
+
+En la [conversación upstream #876](https://github.com/githubnext/projections/issues/876) propusimos una exportación HTML opcional y el equipo incorporó esta capacidad en v0.6.0. Ahora GitHub ofrece otro lugar nativo donde mostrar evidencias. No es lo mismo un Actions artifact descargable que un PR artifact con su propia interfaz y versiones. No afirmo que nuestra propuesta originara esta funcionalidad de GitHub.
+
+Hay un matiz importante: los visores HTML actuales de Projections todavía pueden fallar en el sandbox de PR Artifacts. En [#1181](https://github.com/githubnext/projections/issues/1181) se documenta el problema y los mantenedores han confirmado que trabajan en el soporte. No voy a presentar como integrada una funcionalidad que todavía está pendiente de validación.
+
+Lo que me interesa a futuro es usar Issue Artifacts para documentar la intención antes de implementar y PR Artifacts para presentar lo construido: comparaciones, tests, riesgos y evidencia vinculada al commit. No como sustituto de la aprobación humana, sino como una mejor forma de revisar el trabajo de los agentes.
+
+Es una preview pública y puede cambiar. Consulta la [documentación](https://docs.github.com/en/rest/pulls/artifacts) antes de integrar la API. Nuestro diseño en [Canvas #479](https://github.com/svg153/canvas-software-factory/pull/479) es aún una propuesta, no una integración desplegada.
