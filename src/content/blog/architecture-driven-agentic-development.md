@@ -164,6 +164,9 @@ El trabajo de ingeniería no desaparece por subir el nivel de abstracción. Camb
 
 Lo que me gustaría conseguir es que podamos trabajar a nivel de intención y arquitectura sin convertir el sistema en una caja negra, con evidencia suficiente para decidir cuándo podemos confiar en un cambio y cuándo tenemos que volver a bajar al detalle.
 
+
+**Actualización del 16 de diciembre:** [AcademyVerso #223](https://github.com/davidop/academyverso-2026/pull/223) está integrada en main. La vista WorldSpec se añade al flujo normal mediante un extractor confiable de solo lectura y un publicador separado que muestra PNG en su propio comentario. La [baseline en main](https://github.com/davidop/academyverso-2026/actions/runs/49699156346) se ha generado correctamente. La [primera ejecución real autorizada del agente](https://github.com/davidop/academyverso-2026/actions/runs/49699208267), sobre la feature #197, está en curso al registrar este checkpoint; aún no acredita un comentario visual automático. El soporte nativo de PR Artifacts sigue pendiente de una release upstream.
+
 ## Referencias
 
 - [OpenAI, Harness engineering](https://openai.com/index/harness-engineering/)
