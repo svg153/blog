@@ -142,6 +142,12 @@ La revisión con IA puede complementar esa evidencia, no convertirse en la únic
 
 Y cuando tengamos que bajar al código, debemos poder hacerlo. Que un agente genere una implementación no elimina la responsabilidad de comprenderla cuando investigamos un fallo, una vulnerabilidad o una decisión de diseño.
 
+## Evidencias precalculadas y distintas dimensiones de revisión
+
+En el [laboratorio de AcademyVerso](https://github.com/davidop/academyverso-2026/pull/222) he reproducido tres PRs históricas del desarrollo agéntico: #184 (Singularidad 404), #193 (Panal) y #153 (gobernanza). La [misma ejecución](https://github.com/davidop/academyverso-2026/actions/runs/49691514987) ha pasado con v0.6.0 y v0.7.0-rc.3, con los mismos recuentos en las cinco vistas evaluadas: 9/11/26 cambios de repository-map; 6 y 2 cambios de la vista WorldSpec (3 y 1 nuevas capacidades, respectivamente, más sus relaciones); #153 muestra también 2 cambios de agentic-workflows y 1 del coordinador. La vista WorldSpec lee estáticamente el literal FEATURES de los commits originales, sin ejecutar su código. No prueba el renderizado del objeto ni la autorización. Son reproducciones posteriores, no comentarios originales ni una nueva ejecución del agente.
+
+En [#1181](https://github.com/githubnext/projections/issues/1181#issuecomment-7755272265), el mantenedor confirmó que un modo precalculado puede ser interesante para comparaciones grandes. Nuestra nueva iteración de #479 consume la comparación nativa y SARIF, presenta un número acotado de filas, indica las omisiones y conserva los hashes de los documentos. Sigue siendo experimental; no demuestra rendimiento a escala ni autenticidad de una aprobación.
+
 ## Qué necesitamos medir
 
 No considero demostrado que este planteamiento reduzca el tiempo de revisión. Para eso quiero comparar PRs equivalentes con y sin evidencia estructural, medir el tiempo hasta comprender el cambio, los hallazgos válidos, los defectos omitidos, el tiempo de revisión activa y el coste de producir esas evidencias.
