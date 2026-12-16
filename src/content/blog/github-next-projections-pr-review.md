@@ -175,6 +175,10 @@ En el [primer laboratorio reproducible](https://github.com/svg153/canvas-softwar
 
 En el [laboratorio de AcademyVerso](https://github.com/davidop/academyverso-2026/pull/222) he reproducido tres PRs históricas del desarrollo agéntico: #184 (Singularidad 404), #193 (Panal) y #153 (gobernanza). La [misma ejecución](https://github.com/davidop/academyverso-2026/actions/runs/49691514987) ha pasado con v0.6.0 y v0.7.0-rc.3, con los mismos recuentos en las cinco vistas evaluadas: 9/11/26 cambios de repository-map; 6 y 2 cambios de la vista WorldSpec (3 y 1 nuevas capacidades, respectivamente, más sus relaciones); #153 muestra también 2 cambios de agentic-workflows y 1 del coordinador. La vista WorldSpec lee estáticamente el literal FEATURES de los commits originales, sin ejecutar su código. No prueba el renderizado del objeto ni la autorización. Son reproducciones posteriores, no comentarios originales ni una nueva ejecución del agente.
 
+![Comparación de capacidades declaradas de workflows agénticos en AcademyVerso](https://raw.githubusercontent.com/davidop/academyverso-2026/65657d9c089b67d55388078569bb872ae7f6a9af/pull/153/replay-49691514987/agentic-workflows.light.png)
+
+[Galería completa de PNG en el comentario de la PR](https://github.com/davidop/academyverso-2026/pull/222#issuecomment-7755688880), sin descargar ningún fichero.
+
 Las imágenes del comentario son el acceso principal; HTML y JSON quedan como evidencia adicional. La [respuesta de Alex](https://github.com/githubnext/projections/issues/1181#issuecomment-7755272265) confirma las restricciones del sandbox y la intención de validar el soporte nativo con Canvas y AcademyVerso tras su publicación.
 
 ## Una guía para interpretar la evidencia
