@@ -61,7 +61,7 @@ En el [laboratorio público #420](https://github.com/svg153/canvas-software-fact
 
 En [AcademyVerso #218](https://github.com/davidop/academyverso-2026/pull/218) incorporamos una revisión estructural independiente y advisory, en paralelo a Haiku. Cuatro proyecciones estáticas observan workflows y mapa del repositorio. La [PR #220](https://github.com/davidop/academyverso-2026/pull/220) propone migrar a v0.6.0 y acercar la evidencia a las PRs generadas por el agente, incluidas las draft. No está todavía validada de extremo a extremo.
 
-Para reproducir el ejemplo sin conocer Canvas, he preparado un [pipeline genérico con extractor, regla y fixtures](https://github.com/svg153/canvas-software-factory/pull/479). En un modelo sintético se elimina la fase review y se añade una transición directa de implement a deliver. La regla comprueba la presencia declarada de review, no su ejecución real. Las nueve pruebas locales del prototipo anterior pasaron; la nueva PR incluye validación del CLI oficial pendiente de resultados.
+Para reproducir el ejemplo sin conocer Canvas, he preparado un [pipeline genérico con extractor, regla y fixtures](https://github.com/svg153/canvas-software-factory/pull/479). En un modelo sintético se elimina la fase review y se añade una transición directa de implement a deliver. La regla comprueba la presencia declarada de review, no su ejecución real. La [ejecución pública con v0.6.0](https://github.com/svg153/canvas-software-factory/actions/runs/49684442829) pasó nueve tests de Node, dos casos nativos de reglas, determinismo y alcance del extractor. El modelo original pasó la regla; el modelo con desviación produjo un aviso, y el comparador encontró cuatro cambios (uno añadido y tres eliminados).
 
 ## Qué ha cambiado en v0.6.0
 
