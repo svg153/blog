@@ -146,6 +146,12 @@ La [CI del ejemplo](https://github.com/svg153/canvas-software-factory/actions/ru
 
 La regla comprueba existencia declarada, no que todos los caminos de ejecución pasen por review. La nueva iteración de #479 incluye un segundo fixture: review sigue declarado, pero existe una transición directa de implement a deliver. La [ejecución del laboratorio](https://github.com/svg153/canvas-software-factory/actions/runs/49687756070) confirmó que la regla nativa de existencia pasa, mientras un análisis independiente de alcanzabilidad detecta el bypass y presenta el camino concreto en el HTML. Los 15 tests propios pasaron. No implica que el runtime ejecute esos caminos. El prototipo de vista de conformidad es HTML estático independiente, no un renderer nativo ni una prueba del sandbox de GitHub.
 
+## Un extractor sobre un contrato de producto real
+
+En el [laboratorio de AcademyVerso](https://github.com/davidop/academyverso-2026/pull/222) he reproducido tres PRs históricas del desarrollo agéntico: #184 (Singularidad 404), #193 (Panal) y #153 (gobernanza). La [misma ejecución](https://github.com/davidop/academyverso-2026/actions/runs/49691514987) ha pasado con v0.6.0 y v0.7.0-rc.3, con los mismos recuentos en las cinco vistas evaluadas: 9/11/26 cambios de repository-map; 6 y 2 cambios de la vista WorldSpec (3 y 1 nuevas capacidades, respectivamente, más sus relaciones); #153 muestra también 2 cambios de agentic-workflows y 1 del coordinador. La vista WorldSpec lee estáticamente el literal FEATURES de los commits originales, sin ejecutar su código. No prueba el renderizado del objeto ni la autorización. Son reproducciones posteriores, no comentarios originales ni una nueva ejecución del agente.
+
+Esto permite discutir una capacidad nueva sin confundir su declaración con su implementación visual. El ejemplo todavía está aislado en una PR de investigación, no instalado como extractor de confianza en producción.
+
 ## Qué queda por demostrar
 
 El ejemplo Planned vs. Built es una prueba sintética. Lo siguiente sería partir de una arquitectura objetivo aprobada en una issue real, pedir a un agente que implemente el cambio y comprobar si la estructura obtenida coincide con ella.
