@@ -164,6 +164,9 @@ También falta distribuir los extractores y las reglas como un pack versionado y
 
 Antes de añadir MCP a todas las fases, compararía su uso con entregar documentos JSON precalculados y cacheados por revisión y definición. No tenemos todavía mediciones que justifiquen elegir una de las dos alternativas.
 
+
+**Actualización del 16 de diciembre:** [AcademyVerso #223](https://github.com/davidop/academyverso-2026/pull/223) está integrada en main. La vista WorldSpec se añade al flujo normal mediante un extractor confiable de solo lectura y un publicador separado que muestra PNG en su propio comentario. La [baseline en main](https://github.com/davidop/academyverso-2026/actions/runs/49699156346) se ha generado correctamente. La [primera ejecución real autorizada del agente](https://github.com/davidop/academyverso-2026/actions/runs/49699208267), sobre la feature #197, está en curso al registrar este checkpoint; aún no acredita un comentario visual automático. El soporte nativo de PR Artifacts sigue pendiente de una release upstream.
+
 ## Referencias
 
 - [Extractores personalizados](https://github.com/githubnext/projections/blob/v0.4.0/docs/guides/first-extractor.md)
