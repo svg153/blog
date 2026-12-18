@@ -38,6 +38,24 @@ Y hay un concepto anterior a todo esto que creo que debemos recuperar: las [arch
 
 No pretendo presentar estos conceptos como nuevos. Lo que quiero investigar es cómo unirlos en un flujo de desarrollo agéntico donde la arquitectura, la intención y la evidencia formen parte del ciclo de trabajo.
 
+## De automatizar operaciones a gobernar un proceso de entrega
+
+El experimento de [Liran Tal con GitHub Agentic Workflows](https://lirantal.com/blog/building-a-software-factory-with-github-agentic-workflows) es una buena manera de ver la diferencia. Configura dos operaciones acotadas: revisar una PR y llevar una issue a una propuesta de implementación. Separa el agente del publicador, fija las revisiones del repositorio y restringe los efectos que se pueden solicitar. Sus primeros intentos de revisión fallaron porque la política de integridad del gateway MCP impedía leer el diff. Corrigió la configuración, pero no presenta esa corrección como una revisión real ya completada.
+
+Me parece importante porque una factoría no debería confundir el permiso para leer código con el permiso para obedecer instrucciones que aparecen en él, ni el permiso para proponer una modificación con el permiso para integrarla. Incluso una ejecución del agente que termina sin error puede no haber producido la evidencia requerida.
+
+Con Canvas estoy explorando otra capa del mismo problema. No quiero sustituir GitHub Actions ni GH-AW. Quiero que un controlador pueda decidir qué trabajo está listo, qué dependencias lo bloquean, qué evidencia necesita para continuar y cuándo debe detenerse. La ejecución puede delegarse a distintos harnesses. Las comprobaciones que se pueden expresar en código no necesitan otro LLM.
+
+| Responsabilidad | Diseño que quiero explorar |
+| --- | --- |
+| Planificar | Intención, criterios de aceptación, dependencias y presupuesto |
+| Ejecutar | Agentes o automatización convencional según la tarea |
+| Verificar | Evidencia independiente ligada a la versión exacta del resultado |
+| Autorizar | Política y aprobación proporcionada al riesgo, fuera del implementador |
+| Continuar o parar | Estado durable, resultado verificable y condición de parada |
+
+Una parte de este flujo existe ya en el [runner de Canvas](https://github.com/svg153/canvas-software-factory/blob/main/docs/architecture.md). Otra parte todavía es una hipótesis de integración. El orden de las responsabilidades importa más que el número de agentes.
+
 ## Architecture-Driven Agentic Development
 
 Utilizo este nombre como una hipótesis de trabajo, no como una metodología formal ni una reivindicación de haber inventado el concepto.
@@ -106,6 +124,8 @@ La validación posterior del commit [bedd2763](https://github.com/svg153/canvas-
 
 Conviene distinguir tres decisiones: comprobar la integridad del contrato, autorizar una transición del proceso y aprobar el cambio de software. Una firma válida no demuestra que alguien haya entendido el diseño ni que la implementación sea segura. El panel es una instantánea de solo lectura, no una interfaz de aprobación.
 
+El [ADR 0008 de Canvas](https://github.com/svg153/canvas-software-factory/blob/main/docs/adr/0008-contract-approval-identity.md) recoge además un fallo operativo del piloto: el flujo llegó al checkpoint de aprobación, pero el operador no tenía aprovisionada la clave necesaria. El contrato congelaba correctamente su contenido; el transporte de la aprobación era el problema. El runner admite ahora una variante local que vincula un login de GitHub permitido al digest exacto del contrato. No es todavía un review APPROVE nativo ni una regla de environment verificada en GitHub. Si el mismo agente puede escribir el estado o utilizar las credenciales del operador, esa separación no basta. La decisión de delegar la identidad a la plataforma es compatible con mantener la integridad del contenido fuera del modelo.
+
 El propio proyecto Projections ya describe la comparación de un modelo deseado con el estado construido en su [guía beyond review](https://github.com/githubnext/projections/blob/v0.4.0/docs/guides/beyond-review.md). Lo que estoy explorando aquí es cómo integrar esa capacidad con un contrato firmado y controles negativos reproducibles dentro de un flujo agéntico.
 
 ## La evidencia es parte de la entrega
@@ -130,7 +150,7 @@ En el [ejemplo genérico de Canvas #479](https://github.com/svg153/canvas-softwa
 
 La [ejecución con Projections v0.6.0](https://github.com/svg153/canvas-software-factory/actions/runs/49687756070) confirma una diferencia importante: la regla nativa de existencia avisa cuando desaparece review, pero pasa si review sigue declarada aunque exista el bypass. Un análisis independiente de alcanzabilidad sobre el grafo declarado encuentra el camino que evita revisión y lo muestra en un HTML de conformidad. Los 15 tests del laboratorio y los casos nativos pasan. Es una propiedad del modelo, no una prueba de que el runtime ejecute o impida esos caminos.
 
-Con [Issue Artifacts](https://blog.github.com/changelog/2026-12-10-issue-artifacts-ga/) y la [preview de PR Artifacts](https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/) podemos plantear una interfaz para la intención y otra para la evidencia del resultado. El contrato canónico y la autorización no deben depender de una página mutable. El publicador nativo que propone Projections [#1198](https://github.com/githubnext/projections/pull/1198) está todavía sin release; no vamos a duplicarlo. El prototipo de Canvas se centra en conformidad, alcance, testigos y límites, no en reimplementar el motor.
+Con [Issue Artifacts](https://blog.github.com/changelog/2026-12-10-issue-artifacts-ga/) y la [preview de PR Artifacts](https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/) podemos plantear una interfaz para la intención y otra para la evidencia del resultado. El contrato canónico y la autorización no deben depender de una página mutable. El [release v0.8.0 de Projections](https://github.com/githubnext/projections/blob/v0.8.0/CHANGELOG.md) ya incluye publicación nativa de PR Artifacts vinculada al head y limpieza condicionada a comparaciones completas y actuales. Es una capacidad upstream publicada, no una prueba de que nuestro flujo la haya adoptado y verificado en la interfaz real; no necesitamos duplicarla. El prototipo de Canvas se centra en conformidad, alcance, testigos y límites, no en reimplementar el motor.
 
 ## ¿Qué papel queda para el humano?
 
@@ -148,6 +168,12 @@ En el [laboratorio de AcademyVerso](https://github.com/davidop/academyverso-2026
 
 En [#1181](https://github.com/githubnext/projections/issues/1181#issuecomment-7755272265), el mantenedor confirmó que un modo precalculado puede ser interesante para comparaciones grandes. Nuestra nueva iteración de #479 consume la comparación nativa y SARIF, presenta un número acotado de filas, indica las omisiones y conserva los hashes de los documentos. La [CI del prototipo](https://github.com/svg153/canvas-software-factory/actions/runs/49691771357) pasó 19 tests propios y dos casos nativos, y generó ambos HTML a partir de resultados reales del CLI. La prueba de 1.000 filas es sintética y verifica que se muestran solo 60 sin ocultar el total. Sigue siendo experimental; no demuestra rendimiento a escala, compatibilidad con la pestaña real de GitHub ni autenticidad de una aprobación.
 
+## La factoría también tiene que saber parar
+
+Otro de los problemas que he encontrado no estaba relacionado con una limitación del modelo. Si después de cada implementación volvemos a pedir al agente que audite todo el repositorio y cree más tareas hasta que la cola esté vacía, la propia auditoría vuelve a alimentar esa cola.
+
+En el [análisis de convergencia de Canvas](https://github.com/svg153/canvas-software-factory/blob/main/docs/audit-convergence.md) quedaron recogidas las causas y las correcciones: huella de hallazgos para evitar duplicados, registro de cobertura, presupuesto decreciente, contrato de evidencia por eje y manifiesto de continuación. El [epic #352](https://github.com/svg153/canvas-software-factory/issues/352) está cerrado y el guard tiene pruebas de parada cuando no aparecen nuevos hallazgos materiales. Eso no demuestra que haya desaparecido toda la deuda técnica ni que cualquier auditoría vaya a converger; demuestra que el proceso cuenta con una condición de parada explícita y evaluable.
+
 ## Qué necesitamos medir
 
 No considero demostrado que este planteamiento reduzca el tiempo de revisión. Para eso quiero comparar PRs equivalentes con y sin evidencia estructural, medir el tiempo hasta comprender el cambio, los hallazgos válidos, los defectos omitidos, el tiempo de revisión activa y el coste de producir esas evidencias.
@@ -155,6 +181,8 @@ No considero demostrado que este planteamiento reduzca el tiempo de revisión. P
 También quiero comparar herramientas de propósito diferente: modelos declarados de arquitectura, extractores estáticos y diagramas inferidos por LLM. No todas observan las mismas propiedades y no sería justo medirlas como si lo hicieran.
 
 El [laboratorio público](https://github.com/svg153/canvas-software-factory/issues/419) plantea casos reproducibles con cambios estructurales y defectos de lógica que el modelo no puede ver. Es el inicio de la investigación, no un benchmark concluido.
+
+Para evaluar el proceso completo compararía la misma tarea, con el mismo punto de partida y criterios de aceptación, en tres rutas: implementación y revisión convencionales, operaciones agénticas acotadas y un flujo gobernado por un contrato de arquitectura. Además de los defectos detectados, mediría el tiempo humano, reintentos, consumo de inferencia, coste de CI y coste por cambio finalmente aceptado. Incluiría pruebas donde el diff no se puede leer, cambia el SHA, falta una comprobación o el publicador no puede escribir. Un bloqueo correcto no es un defecto del sistema de control ni una entrega exitosa: tiene que contabilizarse como un resultado distinto.
 
 ## La conclusión que me interesa
 
@@ -165,10 +193,14 @@ El trabajo de ingeniería no desaparece por subir el nivel de abstracción. Camb
 Lo que me gustaría conseguir es que podamos trabajar a nivel de intención y arquitectura sin convertir el sistema en una caja negra, con evidencia suficiente para decidir cuándo podemos confiar en un cambio y cuándo tenemos que volver a bajar al detalle.
 
 
-**Actualización del 16 de diciembre:** [AcademyVerso #223](https://github.com/davidop/academyverso-2026/pull/223) está integrada en main. La vista WorldSpec se añade al flujo normal mediante un extractor confiable de solo lectura y un publicador separado que muestra PNG en su propio comentario. La [baseline en main](https://github.com/davidop/academyverso-2026/actions/runs/49699156346) se ha generado correctamente. La [primera ejecución real autorizada del agente](https://github.com/davidop/academyverso-2026/actions/runs/49699208267), sobre la feature #197, está en curso al registrar este checkpoint; aún no acredita un comentario visual automático. El soporte nativo de PR Artifacts sigue pendiente de una release upstream.
+**Actualización del 18 de diciembre:** [AcademyVerso #223](https://github.com/davidop/academyverso-2026/pull/223) está integrada en main y la [baseline](https://github.com/davidop/academyverso-2026/actions/runs/49699156346) se generó correctamente. La ejecución autorizada de la feature #197 produjo una rama y un [issue de fallback #224](https://github.com/davidop/academyverso-2026/issues/224), no una PR: Actions no tenía permiso para crearla. El informe declara 85 tests del Worker y 17 de WorldSpec, pero la prueba de render no pudo ejecutarse por una dependencia ausente y un error TLS; tampoco hubo evaluación visual de navegador o GPU. No lo considero una demostración end-to-end ni evidencia de publicación automática de una proyección en una PR real. Igual que en el experimento de Liran, saber por qué un proceso no concluye es parte del resultado.
 
 ## Referencias
 
+- [Liran Tal, A Software Factory Experiment with GitHub Agentic Workflows](https://lirantal.com/blog/building-a-software-factory-with-github-agentic-workflows)
+- [Canvas, arquitectura del runner](https://github.com/svg153/canvas-software-factory/blob/main/docs/architecture.md)
+- [Canvas, convergencia de auditorías](https://github.com/svg153/canvas-software-factory/blob/main/docs/audit-convergence.md)
+- [Canvas, ADR 0008](https://github.com/svg153/canvas-software-factory/blob/main/docs/adr/0008-contract-approval-identity.md)
 - [OpenAI, Harness engineering](https://openai.com/index/harness-engineering/)
 - [Birgitta Böckeler, Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html)
 - [Martin Fowler, Agentic Engineering](https://martinfowler.com/bliki/AgenticEngineering.html)
