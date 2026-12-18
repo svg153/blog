@@ -28,6 +28,14 @@ El sistema seguía necesitando una fuente fiable de inventario. No tiene sentido
 
 La lección no es que un modelo pueda organizar perfectamente la cocina. Es que el valor aumenta cuando conserva un estado que se puede revisar y corregir.
 
+## De una lista de la compra a una contribución upstream
+
+Un caso reciente muestra cómo se pueden conectar las dos líneas. Al utilizar Improved Shopping List en Home Assistant apareció un problema de consumo de CPU incluso cuando no había productos con recurrencia configurada. El [issue 2](https://github.com/TitoTB/Improved-Shopping-List/issues/2) documenta el diagnóstico; la [PR 3](https://github.com/TitoTB/Improved-Shopping-List/pull/3), que abrí con ayuda de GitHub Copilot App, propone reducir copias completas del catálogo; el [issue 4](https://github.com/TitoTB/Improved-Shopping-List/issues/4) conserva el trabajo restante.
+
+La descripción de la PR registra 1.005 pruebas y 22 subtests correctos, junto con mediciones locales del hilo principal de Home Assistant que pasan de un 51-64% en reposo a un 0,74% durante una observación de 150 segundos. Son resultados del entorno descrito por el autor de la PR, no una réplica independiente ni una garantía para otras instalaciones. La PR sigue abierta al revisar este texto.
+
+Lo interesante no es solo la mejora propuesta: un problema de un sistema doméstico se convirtió en una contribución de software con un diagnóstico, pruebas de regresión y seguimiento público. Es otro ejemplo de cómo una interfaz conversacional y un sistema de trabajo persistente pueden complementarse.
+
 ## La vivienda como conjunto de decisiones técnicas
 
 Otro ejemplo fue estudiar el consumo energético doméstico: comparar sistemas de climatización, entender los efectos de la temperatura exterior y la humedad, plantear un modelo de coste y pensar en interfaces que ayuden a tomar decisiones.
