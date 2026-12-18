@@ -47,7 +47,7 @@ El [run 40552558414](https://github.com/svg153/Zona-SER-Madrid/actions/runs/4055
 
 Otro ejemplo es el [experimento de Canvas #423](https://github.com/svg153/canvas-software-factory/pull/423): se congelaron intención y comprobaciones antes de implementar una característica sintética. Se probaron variantes con una dependencia prohibida y con comportamiento incorrecto pese a conservar el grafo estructural. La evidencia permite separar dos dimensiones de corrección.
 
-Una consulta de PRs fusionadas entre el 1 de octubre y el 17 de diciembre de 2026 devolvió 100 resultados en Canvas (límite de la consulta), 42 en Skills y 16 en Zona SER Madrid. Es un mínimo de 158 PRs localizadas en tres repositorios, no un censo de productividad ni una medición de cuántas produjo ChatGPT.
+Una consulta de PRs fusionadas entre el 1 de octubre y el 17 de diciembre de 2026 devolvió inicialmente 100 resultados en Canvas (límite de la consulta), 42 en Skills y 16 en Zona SER Madrid. Al dividir Canvas en ventanas no solapadas, localicé 45 en noviembre y 187 entre el 1 y el 17 de diciembre (80, 96 y 11 en tres tramos), además de cero resultados en octubre. En conjunto son 290 PRs localizadas: 232 en Canvas, 42 en Skills y 16 en Zona SER Madrid. Ninguna ventana de la consulta refinada alcanzó el límite de 100. No es un censo de productividad ni una medición de cuántas produjo ChatGPT.
 
 ## Los primeros límites no eran los modelos
 
