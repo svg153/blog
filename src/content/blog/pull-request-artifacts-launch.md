@@ -1,34 +1,80 @@
 ---
 title: "GitHub Pull Request Artifacts: de revisar código a revisar evidencias"
-description: "Cómo encaja una pestaña de evidencias en el desarrollo agéntico."
-date: "2026-12-16"
+description: "La nueva pestaña Artifacts de GitHub apunta a un cambio importante en el desarrollo agéntico: revisar evidencias vinculadas al commit, no solo líneas de código."
+date: "2026-12-21"
 draft: true
 tags: ["GitHub", "AI", "Agents", "Code Review"]
+publishing:
+  linkedin:
+    commentary: |
+      GitHub ha añadido una pestaña a las pull requests que me parece más importante de lo que sugiere su nombre: Artifacts.
+
+      Cuando un agente genera una PR, el diff ya no basta. Necesito ver el plan, las comparaciones visuales, los diagramas, los tests y los riesgos. Hasta ahora eso vivía repartido entre comentarios, logs de CI, capturas y ficheros descargables.
+
+      Pull Request Artifacts permite adjuntar Markdown y HTML directamente a la PR, con evidencias asociadas al commit que describen.
+
+      Lo he estado siguiendo de cerca mientras experimentaba con GitHub Next Projections. La primera versión del visor no funcionaba en el sandbox de Artifacts; el equipo lo adaptó y ya publica cada proyección cambiada como artifact.
+
+      Mi lectura: Issue Artifacts para revisar la intención antes de implementar. PR Artifacts para revisar la evidencia de lo construido.
+
+      La evidencia no sustituye al code review. Nos ayuda a decidir dónde poner el foco.
+
+      https://svg153.github.io/blog/posts/pull-request-artifacts-launch/
+  newsletter:
+    subject: "De revisar código a revisar evidencias"
+    previewText: "Qué cambia con GitHub Pull Request Artifacts y por qué importa en el desarrollo agéntico."
 ---
 
 **¿Dónde están las evidencias de que una pull request generada por un agente hace lo que tenía que hacer?**
 
-Muchas veces están repartidas entre comentarios, logs de CI, capturas, ficheros descargables y despliegues de preview. GitHub ha anunciado la preview pública de [Pull Request Artifacts](https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/), una pestaña para adjuntar documentos Markdown y HTML a una PR, con posibilidad de asociarlos a commits concretos.
+Muchas veces están repartidas entre comentarios, logs de CI, capturas, ficheros descargables y despliegues de preview. El diff muestra qué líneas han cambiado, pero no siempre explica el impacto, el riesgo ni cómo se ha comprobado el resultado.
 
-Me interesa especialmente porque justo estos días he estado experimentando con [GitHub Next Projections](https://github.com/githubnext/projections). En [Canvas #413](https://github.com/svg153/canvas-software-factory/pull/413) conseguimos entregar un visor HTML individual de 4.931.546 bytes mediante Actions y comprobar que el SHA-256 coincidía al descargarlo. Era una forma de acercar la evidencia al revisor, pero seguíamos dependiendo de un enlace desde el comentario.
+GitHub ha puesto en preview pública [Pull Request Artifacts](https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/): una pestaña **Artifacts** en la pull request para adjuntar documentos Markdown y HTML. Pueden ser análisis, demos, comparaciones visuales, diagramas de arquitectura, recorridos guiados por el cambio o resúmenes de revisión. Cada artifact puede asociarse a un commit concreto, para que el revisor sepa qué versión del cambio está describiendo.
 
-En la [conversación upstream #876](https://github.com/githubnext/projections/issues/876) propusimos una exportación HTML opcional y el equipo incorporó esta capacidad en v0.6.0. Ahora GitHub ofrece otro lugar nativo donde mostrar evidencias. No es lo mismo un Actions artifact descargable que un PR artifact con su propia interfaz y versiones. No afirmo que nuestra propuesta originara esta funcionalidad de GitHub.
+Se puede publicar mediante la API REST, la extensión `gh pr-artifact` o el GitHub MCP Server. Es decir, no está pensado solo para personas: también para aplicaciones, workflows y agentes.
 
-Hay un matiz importante: los visores HTML actuales de Projections todavía pueden fallar en el sandbox de PR Artifacts. En [#1181](https://github.com/githubnext/projections/issues/1181) se documenta el problema y los mantenedores han confirmado que trabajan en el soporte. En una [prueba de Chromium reproducible](https://github.com/svg153/canvas-software-factory/actions/runs/49684900498), el HTML nativo de v0.6.0 abrió normalmente, pero el navegador bloqueó su worker bajo una política restrictiva simulada. Un prototipo HTML estático de conformidad, con datos precalculados, sí se mostró y permitió desplegar sus detalles. No es una prueba de la interfaz real de GitHub ni un reemplazo del visor nativo. No voy a presentar como integrada una funcionalidad que todavía está pendiente de validación.
+## Por qué me importa
 
-Lo que me interesa a futuro es usar Issue Artifacts para documentar la intención antes de implementar y PR Artifacts para presentar lo construido: comparaciones, tests, riesgos y evidencia vinculada al commit. No como sustituto de la aprobación humana, sino como una mejor forma de revisar el trabajo de los agentes.
+Estos días he estado experimentando con [GitHub Next Projections](https://github.com/githubnext/projections), que compara el sistema antes y después de una PR: rutas, dependencias, workflows, políticas o estructura. En [Canvas #413](https://github.com/svg153/canvas-software-factory/pull/413) conseguimos entregar un visor HTML mediante GitHub Actions y comprobar que el SHA-256 coincidía al descargarlo. Funcionaba, pero la evidencia seguía viviendo fuera de la conversación principal, enlazada desde un comentario.
 
-Es una preview pública y puede cambiar. Consulta la [documentación](https://docs.github.com/en/rest/pulls/artifacts) antes de integrar la API. Nuestro diseño en [Canvas #479](https://github.com/svg153/canvas-software-factory/pull/479) es aún una propuesta, no una integración desplegada.
+Pull Request Artifacts cambia el lugar de la evidencia. Ya no es un adjunto perdido en CI ni un enlace que hay que perseguir. Vive junto al código, con su propio espacio y vinculado al commit.
 
-## Actualización: soporte nativo en desarrollo
+No afirmo que nuestro experimento originara esta funcionalidad. Lo interesante es la convergencia: en cuanto los agentes producen más código, revisar solo el diff se queda corto. Necesitamos revisar también la intención, el impacto y las pruebas.
 
-El equipo ha abierto tres PRs encadenadas: [host #1196](https://github.com/githubnext/projections/pull/1196), [exportación #1197](https://github.com/githubnext/projections/pull/1197) y [publicación #1198](https://github.com/githubnext/projections/pull/1198). Proponen compilar el motor a JavaScript, usar frames srcdoc, generar `--pr-artifact` y activar `pr-artifacts: true` en el workflow. Las imágenes y el resumen seguirían disponibles si no puede arrancar el visor. No están en v0.6.0; la integración está prevista después de v0.7.0. Esperaré a la release correspondiente para comprobarlo.
+## El sandbox obligó a repensar el visor
 
-Mientras tanto, en [AcademyVerso](https://github.com/davidop/academyverso-2026/pull/220#issuecomment-7754768673) ya podemos mostrar el PNG de una comparación histórica directamente en la conversación de una PR, con el HTML opcional como descarga. El productor de main ya ha generado su baseline después del merge, pero falta comprobar la publicación automática de una nueva PR del agente. El prototipo de conformidad de Canvas seguirá siendo una vista de evidencias de intención y reglas, no una copia del nuevo visor de Projections.
+La primera experiencia tampoco fue magia. El visor HTML de Projections 0.6.0 no se renderizaba como artifact porque el sandbox de GitHub bloqueaba workers y WebAssembly. El problema quedó documentado en [projections#1181](https://github.com/githubnext/projections/issues/1181).
 
-### Confirmación del equipo y prueba de una release candidate
+El equipo respondió adaptando el visor: compiló el motor a JavaScript, usó frames `srcdoc` y añadió una exportación específica `--pr-artifact`. Las tres PRs encadenadas ([#1196](https://github.com/githubnext/projections/pull/1196), [#1197](https://github.com/githubnext/projections/pull/1197) y [#1198](https://github.com/githubnext/projections/pull/1198)) ya están integradas. Según la documentación actual de Projections, con `pr-artifacts: true` cada proyección cambiada se publica como un artifact interactivo en la pestaña Artifacts, además del comentario en la PR.
 
-[Alex ha confirmado](https://github.com/githubnext/projections/issues/1181#issuecomment-7755272265) las tres restricciones en la pestaña real, además de la inicialización por innerHTML, y nos ha invitado a validar ambos proyectos cuando se publique el soporte. También considera interesante un modo precalculado para comparaciones grandes. La [RC publicada](https://github.com/githubnext/projections/releases/tag/v0.7.0-rc.3) aún no incorpora `pr-artifacts`; la hemos probado en [un laboratorio de AcademyVerso](https://github.com/davidop/academyverso-2026/actions/runs/49691514987) junto con v0.6.0, con iguales recuentos en los casos evaluados, sin cambiar main. Esto no es una validación de la pestaña Artifacts. Esperaremos a un tag que incluya las tres PRs.
+Ese detalle me parece una buena señal. No basta con anunciar una pestaña nueva. Las herramientas tienen que adaptarse a un modelo de revisión más visual, más estructurado y más seguro.
 
+## Intención antes, evidencia después
 
-**Actualización del 16 de diciembre:** [AcademyVerso #223](https://github.com/davidop/academyverso-2026/pull/223) está integrada en main. La vista WorldSpec se añade al flujo normal mediante un extractor confiable de solo lectura y un publicador separado que muestra PNG en su propio comentario. La [baseline en main](https://github.com/davidop/academyverso-2026/actions/runs/49699156346) se ha generado correctamente. La [primera ejecución real autorizada del agente](https://github.com/davidop/academyverso-2026/actions/runs/49699208267), sobre la feature #197, está en curso al registrar este checkpoint; aún no acredita un comentario visual automático. El soporte nativo de PR Artifacts sigue pendiente de una release upstream.
+La combinación que me interesa es esta:
+
+- **Issue Artifacts** para documentar la intención antes de implementar: alternativas, decisiones, prototipos y criterios de aceptación.
+- **PR Artifacts** para presentar lo construido: comparaciones, tests, riesgos, diagramas y evidencia vinculada al commit.
+
+No como sustituto de la aprobación humana. Como una mejor forma de ejercerla.
+
+Cuando un agente puede generar cientos de líneas en minutos, el cuello de botella se desplaza. Ya no es solo escribir código. Es entender si el cambio es el correcto, si respeta la arquitectura, si introduce riesgos y si las pruebas demuestran lo que prometen.
+
+Ahí es donde una pestaña de evidencias puede cambiar el trabajo del revisor. No le pide leer más. Le ayuda a decidir dónde mirar.
+
+## Lo que todavía hay que validar
+
+Es una preview pública y puede cambiar. Hay que activar la feature preview por cuenta, así que no todos los revisores verán la pestaña todavía. También quedan preguntas prácticas para entornos enterprise: gobierno, permisos, retención, tamaño, seguridad del HTML interactivo y cómo evitar que los artifacts se conviertan en otro montón de ruido generado automáticamente.
+
+Mi criterio sería este: un artifact merece existir si reduce una duda real del revisor. Si solo repite el diff con colores, sobra.
+
+La dirección, en cambio, me parece clara. En el desarrollo agéntico no basta con producir código más rápido. Necesitamos preservar el contexto de las decisiones y presentar la evidencia de forma revisable.
+
+De revisar código a revisar evidencias. Ese puede ser uno de los cambios culturales más importantes del SDLC con agentes.
+
+## Fuentes
+
+- [GitHub Changelog: Pull request artifacts are now in public preview](https://blog.github.com/changelog/2026-12-15-pull-request-artifacts-public-preview/)
+- [Projections: Pull request artifacts](https://projections.githubnext.com/docs/setup/pull-request-artifacts/)
+- [Canvas #413: experimento de visor HTML entregado mediante Actions](https://github.com/svg153/canvas-software-factory/pull/413)
+- [Projections #1181: el visor no se renderizaba como PR artifact](https://github.com/githubnext/projections/issues/1181)
