@@ -2,7 +2,7 @@
 title: "GitHub Pull Request Artifacts: de revisar código a revisar evidencias"
 description: "La nueva pestaña Artifacts de GitHub apunta a un cambio importante en el desarrollo agéntico: revisar evidencias vinculadas al commit, no solo líneas de código."
 date: "2026-12-21"
-draft: true
+draft: false
 tags: ["GitHub", "AI", "Agents", "Code Review"]
 series:
   id: revision-trabajo-agentes
