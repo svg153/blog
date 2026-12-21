@@ -2,7 +2,7 @@
 title: "De revisar código a revisar el sistema: probando GitHub Next Projections"
 description: "Qué es Projections, qué observa del software y dónde puede aportar valor al desarrollo agéntico."
 date: "2026-12-21"
-draft: true
+draft: false
 tags: ["AI", "Agents", "GitHub", "Software Architecture", "CI/CD"]
 series:
   id: revision-trabajo-agentes
