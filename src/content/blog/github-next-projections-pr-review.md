@@ -5,8 +5,8 @@ date: "2026-12-11"
 draft: true
 tags: ["AI", "Agents", "GitHub", "Software Architecture", "CI/CD"]
 series:
-  id: github-next-projections
-  name: "GitHub Next Projections en el AI-SDLC"
+  id: revision-trabajo-agentes
+  name: "Revisar el trabajo de los agentes"
   order: 3
 ---
 
@@ -205,3 +205,10 @@ La siguiente entrega de la serie desarrolla cómo fijar la intención antes de i
 
 - [Adjuntar imágenes con GitHub CLI](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)
 - [Adjuntar archivos a comentarios de PR](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files)
+
+
+## Actualización 21 de diciembre: la unión ya existe en v0.8.0
+
+Projections v0.8.0 publica cada proyección cambiada como PR Artifact con `pr-artifacts: true` en el workflow reutilizable. Cada artifact se actualiza con la pull request y se enlaza desde el comentario. El recorrido importa: experimento en Canvas #413, conversación en Projections #876, visor HTML en v0.6.0, problema de sandbox en #1181 y adaptación a JavaScript/srcdoc en las PRs #1196, #1197 y #1198.
+
+Mi papel no fue crear la funcionalidad, sino probarla en proyectos reales, aportar evidencia, proponer la exportación HTML opt-in, analizar las restricciones del sandbox y ofrecerme a validar en Canvas y AcademyVerso. Esa colaboración también es construir la forma en que revisaremos el trabajo de los agentes: intención, sistema, evidencia y solo después código.
