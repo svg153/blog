@@ -1,14 +1,16 @@
 ---
 title: "De revisar código a revisar el sistema: probando GitHub Next Projections"
 description: "Qué es Projections, qué observa del software y dónde puede aportar valor al desarrollo agéntico."
-date: "2026-12-10"
+date: "2026-12-21"
 draft: true
 tags: ["AI", "Agents", "GitHub", "Software Architecture", "CI/CD"]
 series:
-  id: github-next-projections
-  name: "GitHub Next Projections en el AI-SDLC"
-  order: 1
+  id: revision-trabajo-agentes
+  name: "Revisar el trabajo de los agentes"
+  order: 2
 ---
+
+En la [primera pieza de esta serie](https://svg153.github.io/blog/posts/pull-request-artifacts-launch/) hablaba de PR Artifacts y del nuevo cuello de botella: generar código con agentes es cada vez más barato y rápido, pero revisar sigue dependiendo de la atención humana. Esta segunda pieza va a la pregunta siguiente: cómo entender qué ha cambiado en el sistema antes de bajar al diff.
 
 Una de las cosas que más me interesa de trabajar con agentes de desarrollo no es cuánto código son capaces de generar, sino cómo podemos controlar lo que generan cuando empiezan a trabajar con cierta autonomía.
 
@@ -92,6 +94,12 @@ Hay bastante trabajo previo que merece la pena mirar antes de construir otro sis
 
 No he ejecutado un benchmark comparativo con estas herramientas. La diferencia que me interesa de Projections es la separación entre extractor, comparador y renderer, que permite reutilizar un mismo mecanismo de revisión sobre dominios diferentes. No significa que su extractor vaya a superar a cada herramienta especializada.
 
+## Extractores, comparadores y vistas
+
+La arquitectura que me convence es sencilla: un extractor lee el repositorio y produce entidades y relaciones; un comparador calcula qué se ha añadido, eliminado o modificado entre dos estados; y un renderer presenta ese cambio como grafo, tabla, imagen o visor interactivo.
+
+La vista es una decisión sobre qué mirar: rutas, dependencias, workflows, permisos, políticas o conceptos propios de tu plataforma. En Canvas probé extractores para el orden de fases de la factoría y el registro de harnesses, además de reglas declarativas como exigir la fase de revisión cuando existe la de implementación. No sustituye a los tests de comportamiento, pero permite comprobar parte de la arquitectura de forma reproducible.
+
 ## La conclusión que me interesa
 
 Creo que parte del problema que tenemos con el desarrollo agéntico es que hemos mejorado mucho la capacidad de generar cambios, pero seguimos utilizando mecanismos de validación que, en algunos casos, necesitan volver a interpretar todo lo que ha generado el agente.
@@ -115,3 +123,6 @@ En los siguientes artículos de esta serie entraré en dos cuestiones por separa
 - [Galería de renderers](https://github.com/githubnext/projections/blob/v0.6.0/docs/gallery.md)
 - [Análisis de Sulat](https://news.sulat.com/2026/12/10/github-next-projections/)
 - [Primer piloto de Canvas](https://github.com/svg153/canvas-software-factory/pull/408)
+
+
+En la tercera pieza uniré Projections con PR Artifacts: cómo la vista del sistema acaba viviendo junto a la evidencia en la propia pull request, y cómo he ido colaborando y validando esa vía en el ecosistema.
