@@ -1,14 +1,19 @@
 ---
 title: "El cuello de botella de las pull requests: revisar cambios estructurales con Projections"
 description: "Cómo acercar el diff estructural interactivo al revisor mediante comentarios, HTML autocontenido, Actions Artifacts e Issue Artifacts."
-date: "2026-12-11"
-draft: true
+date: "2026-12-21"
+draft: false
 tags: ["AI", "Agents", "GitHub", "Software Architecture", "CI/CD"]
 series:
   id: revision-trabajo-agentes
   name: "Revisar el trabajo de los agentes"
   order: 3
 ---
+
+En la [primera pieza](https://svg153.github.io/blog/posts/pull-request-artifacts-launch/) hablaba de PR Artifacts como lugar para revisar evidencia. En la [segunda](https://svg153.github.io/blog/posts/github-next-projections-system-review/), de Projections como forma de revisar el sistema y no solo el diff. Esta tercera une ambas: la vista del sistema viviendo junto a la evidencia, dentro de la pull request.
+
+La tesis es la misma que recorre la serie: antes el cuello de botella era generar código; con agentes, generar es más barato y rápido, y el cuello de botella pasa a revisar, entender y validar. La respuesta no es leer más líneas, sino subir el nivel de abstracción sin perder contexto: intención, sistema, evidencia y solo después código.
+
 
 Una de las cosas que estamos viendo al incorporar agentes al ciclo de desarrollo es que generar cambios puede ser cada vez más rápido, pero eso no significa que seamos capaces de revisarlos a la misma velocidad.
 
