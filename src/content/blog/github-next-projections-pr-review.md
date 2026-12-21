@@ -2,7 +2,7 @@
 title: "El cuello de botella de las pull requests: revisar cambios estructurales con Projections"
 description: "Cómo acercar el diff estructural interactivo al revisor mediante comentarios, HTML autocontenido, Actions Artifacts e Issue Artifacts."
 date: "2026-12-21"
-draft: true
+draft: false
 tags: ["AI", "Agents", "GitHub", "Software Architecture", "CI/CD"]
 series:
   id: revision-trabajo-agentes
