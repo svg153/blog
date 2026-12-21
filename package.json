@@ -23,16 +23,19 @@
     "validate:publishing": "node scripts/validate-publishing.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "4.0.19",
-    "@astrojs/sitemap": "3.7.4",
-    "astro": "^7.3.2",
-    "astro-mermaid": "^2.1.0",
-    "mermaid": "11.17.2"
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.5.0",
+    "astro-mermaid": "2.2.2",
+    "mermaid": "12.4.1"
   },
   "devDependencies": {
-    "@fontsource/inter": "5.3.0",
+    "@fontsource/inter": "5.3.1",
     "@resvg/resvg-js": "2.6.2",
-    "pagefind": "1.5.2",
+    "pagefind": "1.6.0",
     "yaml": "2.9.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }

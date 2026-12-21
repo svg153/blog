@@ -119,7 +119,8 @@ for (const id of actualGroupIds) {
 
   const expected = currentSeriesArticles
     .filter((entry) => entry.id === id)
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.order - b.order)
+    .map(({ slug, order }) => ({ slug, order }));
 
   assert.deepEqual(rendered, expected, `Series page ${id} must use explicit order`);
 }
