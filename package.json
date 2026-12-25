@@ -27,7 +27,7 @@
     "@astrojs/sitemap": "3.7.7",
     "astro": "7.5.0",
     "astro-mermaid": "2.2.2",
-    "mermaid": "12.4.1"
+    "mermaid": "13.0.0"
   },
   "devDependencies": {
     "@fontsource/inter": "5.3.1",
