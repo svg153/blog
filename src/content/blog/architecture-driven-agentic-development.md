@@ -56,6 +56,26 @@ Con Canvas estoy explorando otra capa del mismo problema. No quiero sustituir Gi
 
 Una parte de este flujo existe ya en el [runner de Canvas](https://github.com/svg153/canvas-software-factory/blob/main/docs/architecture.md). Otra parte todavía es una hipótesis de integración. El orden de las responsabilidades importa más que el número de agentes.
 
+## Gobernar una factoría no es lo mismo que ejecutar su grafo
+
+Dos proyectos publicados ayudan a distinguir estas responsabilidades. En [OSS Factory](https://github.com/lirantal/oss-factory), Liran Tal mantiene una factoría declarativa (Factory as Code) con un manifiesto, catálogo de workflows, reglas de acceso y mecanismos de validación y recuperación. Su documentación separa las definiciones publicadas que ejecuta Overcut de los compiladores que todavía trabajan en modo shadow. Fusionar un cambio en el repositorio de configuración no implica activar automáticamente un workflow.
+
+Por otro lado, [Zeroshot](https://github.com/the-open-engine/zeroshot) propone un grafo JSON tipado, separado del plan que vincula cada nodo a un agente, modelo o script. Su documentación describe límites de ciclos, evaluaciones paralelas, decisiones a partir de veredictos estructurados, comprobaciones estáticas y estado local persistente. Eso es interesante para delegar una ejecución concreta sin pedir al mismo agente que decida también cuándo ha terminado.
+
+Me parece importante diferenciar tres cosas:
+
+| Capa | Responsabilidad |
+| --- | --- |
+| Gobierno e intención | Decidir qué trabajo se autoriza, con qué arquitectura, permisos, presupuesto y condiciones de parada |
+| Motor de ejecución | Ejecutar el grafo, gestionar los reintentos, lanzar herramientas y registrar transiciones |
+| Evidencia y observación | Comprobar qué ocurrió realmente, qué propiedades se verificaron y qué sigue sin demostrarse |
+
+En mi caso mantendría Canvas como plano de control y exploraría Zeroshot como uno de los posibles motores de ejecución, no como sustituto automático de Canvas, Open Factory Spec o Projections. Un motor determinista decide el siguiente paso según unas reglas, pero no garantiza por sí solo la calidad de un veredicto, el aislamiento de las credenciales ni la autorización para integrar el cambio.
+
+También me interesa [Factory Feed v1](https://github.com/the-open-engine/zeroshot/blob/7e4c99f2388871a9a87f75682766db64a0dc3340/docs/world/factory-feeds.md), el contrato JSON que utiliza Zeroshot World para visualizar factorías de distintos backends. La documentación permite cargar un fichero o un adaptador ejecutable y describe grafos, ejecuciones, operaciones y cronologías. Las visualizaciones podrían ayudarnos a entender cómo evoluciona una ejecución sin depender de un único motor. No son una prueba de conformidad ni sustituyen un registro auditable ligado al commit. La [exportación pública sanitizada](https://github.com/the-open-engine/zeroshot/blob/7e4c99f2388871a9a87f75682766db64a0dc3340/docs/world/embedding.md) tiene límites relevantes: no admite feeds de factoría o agentes y elimina los registros operativos. Tampoco he validado un adaptador Canvas o GitHub Actions.
+
+Los autores de Zeroshot publican resultados de ReviewBench y ProgramBench que justifican estudiar la revisión independiente y los ciclos de reparación. Son resultados de sus propios experimentos, no una réplica independiente ni una comparación con Canvas. Para evaluar el motor utilizaría la misma tarea, baseline, presupuesto, criterios de aceptación y controles negativos. Mediría también cuándo el sistema bloquea correctamente una entrega, y distinguiría el coste marginal de inferencia del consumo de una suscripción existente.
+
 ## Architecture-Driven Agentic Development
 
 Utilizo este nombre como una hipótesis de trabajo, no como una metodología formal ni una reivindicación de haber inventado el concepto.
@@ -198,6 +218,12 @@ Lo que me gustaría conseguir es que podamos trabajar a nivel de intención y ar
 ## Referencias
 
 - [Liran Tal, A Software Factory Experiment with GitHub Agentic Workflows](https://lirantal.com/blog/building-a-software-factory-with-github-agentic-workflows)
+- [Liran Tal, OSS Factory y Factory as Code](https://github.com/lirantal/oss-factory)
+- [Zeroshot, motor de grafos](https://github.com/the-open-engine/zeroshot)
+- [Zeroshot World, Factory Feed v1](https://github.com/the-open-engine/zeroshot/blob/7e4c99f2388871a9a87f75682766db64a0dc3340/docs/world/factory-feeds.md)
+- [Zeroshot World, embedding y exportación pública](https://github.com/the-open-engine/zeroshot/blob/7e4c99f2388871a9a87f75682766db64a0dc3340/docs/world/embedding.md)
+- [ReviewBench, resultados de los autores](https://zeroshot.sh/blog/multi-harness-review/)
+- [ProgramBench, resultados de los autores](https://zeroshot.sh/blog/review-loop/)
 - [Canvas, arquitectura del runner](https://github.com/svg153/canvas-software-factory/blob/main/docs/architecture.md)
 - [Canvas, convergencia de auditorías](https://github.com/svg153/canvas-software-factory/blob/main/docs/audit-convergence.md)
 - [Canvas, ADR 0008](https://github.com/svg153/canvas-software-factory/blob/main/docs/adr/0008-contract-approval-identity.md)
