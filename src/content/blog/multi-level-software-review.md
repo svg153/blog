@@ -88,6 +88,19 @@ Separaría cuatro estados: conforme para una propiedad específica, desviación 
 
 Este enfoque encaja con la idea de sensores computacionales y feedback que describe [Birgitta Böckeler en Harness engineering](https://martinfowler.com/articles/harness-engineering.html). La decisión humana sigue siendo parte del sistema; el objetivo es darle mejores instrumentos, no delegarla a un semáforo.
 
+
+## Tres ejercicios para no creerme demasiado pronto
+
+Antes de publicar, sometí la idea a tres ejercicios pequeños. Siguen sin ser benchmark.
+
+En Canvas probé 10 mutaciones controladas con el extractor real: Projections detecta bien lo declarado que modela —quitar o reordenar fases, cambiar binarios—, pero no ve bypass de runtime, permisos de workflows ni harnesses no declarados. Detectar no es autorizar.
+
+En mis automatizaciones y skills, la vista útil sería triggers, permisos, fronteras externas, capacidades de skills y procedencia upstream. Ahí el riesgo no es solo código: es superficie de ejecución y drift de instrucciones.
+
+En el blog, con un PR sintético de 8 fallos sembrados, solo-diff detectaría con fiabilidad 2-3; multinivel con validadores y vistas, 7, quedando el claim semántico para juicio humano. N=1, fallos sembrados por mí, sin cegamiento real.
+
+La conclusión honesta no es que multinivel gane. Es que cada nivel ve una clase distinta de fallo, y que la evidencia automatizada puede dar falsa seguridad si confundimos vista válida con propiedad comprobada.
+
 ## Qué medir antes de afirmar que funciona
 
 Compararía revisiones de cambios equivalentes con el diff convencional y con una vista multinivel, asignando tareas y orden de manera equilibrada. Mediría el tiempo hasta localizar el cambio relevante, hallazgos válidos, errores omitidos, falsas alarmas y tiempo total de generar y consultar evidencia. Incluiría cambios de lógica invisibles para los extractores y casos de evidencia desactualizada.
