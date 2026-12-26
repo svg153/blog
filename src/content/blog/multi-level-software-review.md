@@ -14,6 +14,9 @@ En arquitectura llevamos años trabajando con representaciones a diferentes nive
 
 Me interesa trasladar esa idea a la experiencia de revisión. No propongo una extensión oficial de C4 ni que un diagrama pueda reemplazar una revisión de seguridad. Propongo una manera de organizar preguntas y evidencias.
 
+
+> **Alcance de estas pruebas.** Lo que cuento aquí son pruebas mías, pequeñas y sin benchmark. No deben servir como referencia ni como evidencia de que el enfoque funcione en general. Son una primera investigación sobre una idea de mucho calado: validar si merece seguir explorándose. Todavía harían falta más pruebas, en entornos más reales, con definiciones y estructuras más complejas y no solo en repositorios de prueba o laboratorio. Esos repositorios no son referentes; son bancos de ensayo.
+
 ## Una revisión que empieza por la intención
 
 | Nivel | Pregunta | Evidencias |
@@ -89,6 +92,6 @@ Este enfoque encaja con la idea de sensores computacionales y feedback que descr
 
 Compararía revisiones de cambios equivalentes con el diff convencional y con una vista multinivel, asignando tareas y orden de manera equilibrada. Mediría el tiempo hasta localizar el cambio relevante, hallazgos válidos, errores omitidos, falsas alarmas y tiempo total de generar y consultar evidencia. Incluiría cambios de lógica invisibles para los extractores y casos de evidencia desactualizada.
 
-Para agentes, mediría también tokens reales, llamadas a herramientas y calidad del resultado, contando extracción y preparación del contexto. No tengo todavía resultados de ese benchmark.
+Para agentes, mediría también tokens reales, llamadas a herramientas y calidad del resultado, contando extracción y preparación del contexto. No tengo todavía resultados de ese benchmark, y hasta tenerlos no afirmo mejora de productividad, calidad ni tiempo de revisión.
 
 Me interesa llegar a un punto en el que podamos empezar una revisión por la pregunta adecuada y bajar al código cuando sea necesario. No revisar menos porque el código lo haya escrito un agente, sino revisar con mejores mecanismos para entender lo que está cambiando.
