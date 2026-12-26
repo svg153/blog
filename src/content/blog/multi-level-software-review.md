@@ -58,6 +58,23 @@ El análisis independiente de caminos encuentra un testigo del bypass. El [exper
 
 Ese es el tipo de escalada que quiero en un sistema de revisión: una regla positiva no debe ocultar una propiedad que no ha comprobado. Y una extracción ausente no equivale a cero cambios.
 
+## ¿Quién verifica al verificador?
+
+La cobertura de una representación también debe comprobarse. Dos incidencias de [Projections #1452](https://github.com/githubnext/projections/issues/1452) y [#1451](https://github.com/githubnext/projections/issues/1451) muestran casos sintéticos en TypeScript en los que la salida del extractor permanecía igual aunque dejaban de compilar consumidores: al retirar miembros de exports fusionados y al convertir una reexportación de clase en una exportación solo de tipo. La reproducción utilizó el helper de TypeScript 5.9.3 en el commit `35348283`, no el CLI completo. Ambas incidencias están cerradas; eso no demuestra que cualquier versión fijada incluya las correcciones.
+
+Me interesa distinguir cuatro preguntas que a menudo mezclamos:
+
+| Pregunta | Qué aporta |
+| --- | --- |
+| Integridad | ¿Coinciden los bytes con el hash esperado? |
+| Procedencia | ¿Quién produjo la evidencia, con qué versión y sobre qué revisión? |
+| Corrección | ¿La prueba cubre la propiedad que queremos comprobar? |
+| Autorización | ¿Quién tiene autoridad para aceptar ese resultado y permitir el cambio? |
+
+Una extracción auténtica y vinculada al commit puede ser incompleta. Una firma válida no amplía la cobertura de un test. Una ejecución que falla antes de producir resultados tampoco equivale a una comparación sin diferencias: el [issue #1585](https://github.com/githubnext/projections/issues/1585) documenta un caso en el que el instalador no pudo resolver una versión durante el intervalo entre el cambio de versión y la publicación del release.
+
+Para comprobar una vista de API, combinaría el resultado del extractor con un consumidor que compile antes y falle ante una ruptura deliberada. Conservaría la versión, el SHA, la salida de ambos controles y el estado de la comparación. La evidencia de que no se detectó una desviación solo vale para las propiedades que se habían definido y comprobado.
+
 ## Cómo aplicarlo sin crear más burocracia
 
 Empezaría con una vista resumen en la conversación de la PR. Cada hallazgo debería señalar su alcance, los commits y, cuando sea posible, el archivo o entidad de origen. Al abrirlo, el revisor puede navegar a más detalle, ver la comparación, consultar los tests o abrir el diff.
