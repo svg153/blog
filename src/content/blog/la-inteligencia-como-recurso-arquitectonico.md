@@ -43,6 +43,14 @@ Un presupuesto de ejecución puede incluir máximos de intentos, tiempo, alcance
 
 El sistema debe ser capaz de detenerse sin perder el contexto necesario para continuar. Una tarea bloqueada no tiene por qué convertirse en una sesión que gasta indefinidamente intentando desbloquearse.
 
+## El coste de verificar también forma parte de la arquitectura
+
+Hay un caso concreto en el propio proyecto Projections. Su [decisión 0027](https://github.com/githubnext/projections/blob/bbc5671a65419a3aa4d79263c39baf5ff13a2d46/.decisions/0027-no-merge-queue.md) documenta que la merge queue duplicaba CI y dejaba pasar algunos cambios que su subconjunto rápido no comprobaba. Los [mantenedores describen](https://github.com/githubnext/projections/blob/bbc5671a65419a3aa4d79263c39baf5ff13a2d46/docs/maintainers/merging.md) una espera adicional de 30 a 60 minutos por merge, un ritmo de dos o tres por hora, fallos intermitentes y un cambio de renderer que acabó rompiendo main.
+
+Su decisión fue integrar directamente tras los checks exigidos de la PR, aceptar que main pueda estar temporalmente en rojo y publicar releases solo desde un commit con la ejecución completa de CI aprobada. Es una decisión documentada para ese repositorio, no una recomendación universal. En un sistema donde dos cambios por separado pueden violar una restricción al combinarse, comprobar el estado integrado sigue siendo una necesidad.
+
+Me interesa trasladar esa discusión a las software factories. Además del coste de implementar, necesitamos presupuestar el coste de comprobar y de recuperar un fallo. Mediría el tiempo hasta aceptar un cambio, el trabajo repetido, los defectos que escapan a cada control y el coste de CI; no solamente el número de verificaciones realizadas.
+
 ## Evidencias antes que confianza verbal
 
 En [Canvas #423](https://github.com/svg153/canvas-software-factory/pull/423) se exploró un enfoque que congela una intención y sus comprobaciones antes de implementar una característica sintética. Se distinguió entre corrección estructural y comportamiento funcional mediante casos negativos.
@@ -60,6 +68,14 @@ Separar el plano de control del ejecutor permite que una tarea pueda dirigirse a
 No significa que todos los modelos sean intercambiables ni que una capa genérica deba ocultar diferencias de capacidades. El contrato de una tarea debería expresar qué necesita y qué evidencia debe producir. El adaptador de ejecución puede decidir si una herramienta cumple esos requisitos.
 
 Los secretos y permisos pertenecen al ejecutor apropiado, no a un prompt compartido. Un cambio de proveedor no debería obligar a copiar todo el historial de conversaciones ni a otorgar acceso indiscriminado a los repositorios.
+
+## Elegir el ejecutor por tarea, no por una clasificación global
+
+Una factoría con varios proveedores puede reservar los modelos más capaces para decisiones ambiguas o de alto riesgo, utilizar otros modelos para trabajo acotado y ejecutar scripts sin inferencia para propiedades deterministas. No asumiría que un modelo barato es siempre suficiente ni que combinar revisores elimina errores correlacionados.
+
+[Zeroshot](https://github.com/the-open-engine/zeroshot) ofrece ejemplos de grafos con distintos harnesses y revisión separada. Sus autores publican [ReviewBench](https://zeroshot.sh/blog/multi-harness-review/) y [ProgramBench](https://zeroshot.sh/blog/review-loop/) como experimentos sobre paralelismo y ciclos de revisión. Son resultados propios del proyecto, no una comparación independiente con Canvas ni con nuestras suscripciones.
+
+Para comparar políticas de selección mantendría el mismo fixture, baseline, herramientas, presupuesto de intentos y criterios de aceptación. Registraría calidad, tiempo, intervención humana, coste de CI y consumo real de inferencia, además de los bloqueos correctos y fallos. El precio de una llamada no basta para decidir qué configuración entrega más valor por unidad de presupuesto. Todavía no he realizado esa comparación.
 
 ## El contraargumento
 
