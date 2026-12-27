@@ -22,9 +22,23 @@ Es un ejemplo muy concreto de CONTRIBUTE: antes de construir otra herramienta, e
 
 También dejé repos públicos como [skills](https://github.com/svg153/skills), [copilot-model-router](https://github.com/svg153/copilot-model-router) y [reclaimit](https://github.com/svg153/reclaimit): piezas pequeñas para aprender en abierto, no referentes cerrados.
 
+## El año, en orden
+
+| Fecha | Qué | Mi papel |
+| --- | --- | --- |
+| 30 ene | [Primeros pasos con GitHub Copilot SDK](https://www.microsoftusergroups.es/talks/primeros-pasos-con-el-github-copilot-sdk-y-análisis-de-las-peticiones), GitHub Community España online | Ponente, con Jorge Hidalgo, Luis Fraile y Alex Cerezo |
+| 23 mar | [Podcast/mesa TechRiders sobre IA y desarrollo](https://www.linkedin.com/posts/jorgerodriguezalonso_buenas-tardes-hace-dos-semanas-tuve-el-activity-7441900581801082880-fQS2) | Participante, como GitHub Star |
+| 17 abr | [GitHub Copilot Dev Days Madrid](https://githubcopilotdevdaysmadrid.techriders.es/eventos/2026-04-17-copilot-dev-days-madrid/): Afilando el hacha | Ponente, con Luis Fraile |
+| 22 may | [GitHub Spain Community en A Coruña](https://luma.com/bdzu56ru) | Comunidad; no consta ponencia mía |
+| 1 oct | [GitHub Dev Days Madrid, profesionales](https://www.meetup.com/es-ES/ghspain/events/316750686/) | Coorganizador, GitHub Community Spain/TechRiders |
+| 16 oct | Dev Days Córdoba | Comunidad |
+| 4 nov | [Welcome to La Secta: GitHub Universe 2026](https://www.ivoox.com/en/podcast-welcome-to-la-secta_sq_f13164432_1.html) | Participante en podcast |
+| 6 nov | [Dev Days Students Madrid](https://luma.com/e7xm7045), unos 260 asistentes | Organización comunitaria; no consta ponencia mía |
+| 2 dic | [Azure Cloud Lab](https://www.azurecloudlab.net/agenda): De Copilot al AI SDLC | Ponente, con Diego Rodríguez Varela |
+
 ## Lo que no se ve en un diff
 
-Comunidad. Organizar GitHub Community Spain y Agentic AI Foundation Madrid me recuerda que las herramientas aceleran, pero las personas que comparten lo que aprenden aceleran más. Gracias a quienes habéis compartido charlas, feedback y camino este año.
+Comunidad. Los Dev Days de abril, octubre y noviembre, y la expansión a A Coruña y Córdoba, me recuerdan lo mismo que organizar GitHub Community Spain y Agentic AI Foundation Madrid: que las herramientas aceleran, pero las personas que comparten lo que aprenden aceleran más. Gracias a quienes habéis compartido charlas, feedback y camino este año.
 
 ## 2027
 
