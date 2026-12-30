@@ -65,3 +65,12 @@ npm run build
 ## Licencia y contribuciones
 
 Este es principalmente mi blog personal y repositorio de experimentación. Si encuentras un error técnico, un enlace roto o una mejora concreta, puedes abrir un issue o una pull request.
+
+[![CI](https://github.com/svg153/blog/actions/workflows/ci.yml/badge.svg)](https://github.com/svg153/blog/actions/workflows/ci.yml)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[Markdown posts] --> B[Blog build] --> P[Pages deploy]
+```
